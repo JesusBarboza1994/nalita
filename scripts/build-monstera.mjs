@@ -28,8 +28,8 @@ const OUT = join(root, "models-src/generated/monstera_armada.glb");
  */
 const STEMS = [
   { type: "A", azimuth: 225, lean: 20, radius: 10, side: 1 },
-  { type: "B", azimuth: 315, lean: 22, radius: 10, side: -1 },
-  { type: "A", azimuth: 45, lean: 16, radius: 9, side: -1 },
+  { type: "B", azimuth: 315, lean: 22, radius: 10, side: 1 },
+  { type: "A", azimuth: 45, lean: 16, radius: 9, side: 1 },
   { type: "B", azimuth: 135, lean: 18, radius: 9, side: 1 },
 ];
 /**
