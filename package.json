@@ -6,12 +6,17 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "upload:cloudinary": "node --env-file=.env.local scripts/upload-cloudinary.mjs",
+    "db:seed": "node --env-file=.env.local scripts/seed-mongo.mjs",
+    "db:create-admin": "node --env-file=.env.local scripts/create-admin.mjs"
   },
   "dependencies": {
+    "mongodb": "6.20.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "server-only": "^0.0.1",
     "three": "0.180.0"
   },
   "devDependencies": {
@@ -26,6 +31,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "fflate": "0.8.2",
+    "jiti": "2.7.0",
     "manifold-3d": "^3.5.5",
     "meshoptimizer": "0.25.0",
     "opentype.js": "^2.0.0",

@@ -91,8 +91,14 @@ categorías y descripción, ordenando por relevancia. Todas las palabras ingresa
 
 ## Imágenes
 
-Las imágenes actuales son placeholders SVG generados con `node scripts/generate-placeholders.mjs`.
-Reemplázalas por fotos reales en `public/products/<producto>/` y actualiza las rutas en la data.
+Las fotos y los modelos 3D se suben a Cloudinary con `pnpm upload:cloudinary`, ordenados como
+`nalita3d/<categoria>/<producto>/<archivo>`. El script genera `data/cloudinary-manifest.json`.
+
+## Base de datos (MongoDB)
+
+- Schema: `src/lib/db/schema.ts` · conexión: `src/lib/db/mongo.ts` (`MONGO_URI`, opcional `MONGO_DB`)
+- `pnpm db:seed` carga categorías, filamentos y productos con las URLs de Cloudinary (`--update` para actualizar contenido sin tocar stock ni bloqueos)
+- `pnpm db:create-admin <email> "<nombre>"` crea el usuario del panel admin
 
 ## Rutas
 
