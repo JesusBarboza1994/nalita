@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { siteConfig } from "@/config/site";
-import { Navbar } from "@/components/navbar";
-import { Footer } from "@/components/footer";
 import { FilamentsSync } from "@/components/filaments-sync";
 import { getFilaments } from "@/lib/catalog";
 import "./globals.css";
@@ -34,9 +32,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col font-sans">
         <FilamentsSync filaments={await getFilaments()} />
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        {children}
       </body>
     </html>
   );

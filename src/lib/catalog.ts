@@ -54,7 +54,10 @@ export async function getNavCategories(): Promise<NavCategory[]> {
   "use cache";
   cacheLife("hours");
   const month = currentMonth(siteConfig.timeZone);
+  const { products } = await loadCatalog();
+  // Sólo categorías con productos publicados
   return (await getCategories())
+    .filter((c) => products.some((p) => p.categorySlugs.includes(c.slug)))
     .map((c) => ({ ...c, highlighted: isInSeason(c.season, month) }))
     .sort((a, b) => Number(b.highlighted) - Number(a.highlighted));
 }

@@ -100,10 +100,28 @@ Las fotos y los modelos 3D se suben a Cloudinary con `pnpm upload:cloudinary`, o
 - `pnpm db:seed` carga categorías, filamentos y productos con las URLs de Cloudinary (`--update` para actualizar contenido sin tocar stock ni bloqueos)
 - `pnpm db:create-admin <email> "<nombre>"` crea el usuario del panel admin
 
+## Pedidos, stock y admin
+
+- El checkout llama a una server action (`src/app/(tienda)/checkout/actions.ts`): recalcula precios en el
+  servidor, valida colores y bloqueos, decide qué sale del almacén y qué se produce, reserva stock y guarda el
+  pedido en una transacción. Después abre WhatsApp con el código del pedido.
+- Siempre se puede vender. Sólo se bloquea desde el admin: producto, variante, filamento global o color de un producto.
+- Pedidos personalizados (colores o etiqueta) van siempre a producción. Los packs se evalúan pieza por pieza.
+- `/admin` (login con usuario de `users`):
+  - **Pedidos**: cola ordenada por fecha límite de despacho y cambio de estado
+    (pendiente → confirmado → en producción → listo → despachado → entregado). Despachar descuenta el stock
+    reservado; cancelar lo libera.
+  - **Producción**: piezas por imprimir agrupadas por pieza y colores.
+  - **Inventario**: almacén, reservado, disponible y a producir por variante; ingresos y conteos.
+  - **Productos**: publicar/bloquear productos y variantes, bloquear colores por producto.
+  - **Filamentos**: alta, edición y activación de colores.
+- Variables necesarias en el deploy: `MONGO_URI`, `MONGO_DB`, `SESSION_SECRET`, `CLOUDINARY_CLOUD_NAME` (o `CLOUD_NAME`)
+  además de las `NEXT_PUBLIC_*`. El build lee MongoDB, así que `MONGO_URI` tiene que estar disponible al compilar.
+
 ## Rutas
 
 - `/` inicio · `/productos?q=&categoria=&orden=` catálogo con búsqueda y filtros
-- `/categoria/[slug]` · `/producto/[slug]` · `/carrito` · `/checkout`
+- `/categoria/[slug]` · `/producto/[slug]` · `/carrito` · `/checkout` · `/admin`
 
 ## Archivos de impresión: bandeja con etiqueta
 
