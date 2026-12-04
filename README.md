@@ -118,13 +118,16 @@ Las fotos y los modelos 3D se suben a Cloudinary con `pnpm upload:cloudinary`, o
   servidor, valida colores y bloqueos, decide qué sale del almacén y qué se produce, reserva stock y guarda el
   pedido en una transacción. Después abre WhatsApp con el código del pedido.
 - Siempre se puede vender. Sólo se bloquea desde el admin: producto, variante, filamento global o color de un producto.
-- Pedidos personalizados (colores o etiqueta) van siempre a producción. Los packs se evalúan pieza por pieza.
+- Stock por variante en sus colores originales y, además, por combinación de colores (`variants[].colorStock`).
+  Un pedido en colores originales sale del stock original; uno con otros colores sale del stock de esa combinación
+  exacta si hay. Lo que falta, y todo lo que lleva etiqueta, va a producción. Los packs se evalúan pieza por pieza.
 - `/admin` (login con usuario de `users`):
   - **Pedidos**: cola ordenada por fecha límite de despacho y cambio de estado
     (pendiente → confirmado → en producción → listo → despachado → entregado). Despachar descuenta el stock
     reservado; cancelar lo libera.
   - **Producción**: piezas por imprimir agrupadas por pieza y colores.
   - **Inventario**: almacén, reservado, disponible y a producir por variante; ingresos y conteos.
+    "+ Stock en otro color" registra piezas ya impresas en otra combinación (quedan como filas debajo de la variante).
   - **Productos**: publicar/bloquear productos y variantes, bloquear colores por producto.
   - **Filamentos**: alta, edición y activación de colores.
 - Variables necesarias en el deploy: `MONGO_URI`, `MONGO_DB`, `SESSION_SECRET`, `CLOUDINARY_CLOUD_NAME` (o `CLOUD_NAME`)

@@ -7,6 +7,7 @@ import { availableStock, toFilament, toProduct } from "@/lib/db/catalog-map";
 import { clientPromise, collections } from "@/lib/db/mongo";
 import type { OrderDoc, OrderLineDoc, StockMovementDoc } from "@/lib/db/schema";
 import { colorsSummary, describeColors } from "@/lib/model3d";
+import { colorKey, stockTarget } from "@/lib/stock-colors";
 import { resolveVariant } from "@/lib/product-utils";
 import type { CartItem, CheckoutCustomer, LabelValue, Model3D, PartColors, Product, TextLabelOption } from "@/lib/types";
 import { buildOrderMessage, whatsappLink } from "@/lib/whatsapp";
@@ -26,6 +27,8 @@ export interface PlaceOrderInput {
   customer: CheckoutCustomer;
   items: OrderLineInput[];
 }
+
+type TakeStock = (slug: string, variantId: string, qty: number, colors?: PartColors) => number;
 
 /** Error con mensaje para mostrar al cliente */
 export class OrderError extends Error {}
@@ -146,14 +149,19 @@ async function createOrder(
   const catalog = productDocs.map((d) => toProduct(d, filamentDocs));
   const bySlug = new Map(catalog.map((p) => [p.slug, p]));
 
-  /** Stock ya tomado por este pedido, por "slug|variantId" */
+  /** Stock ya tomado por este pedido, por "slug|variantId|colorKey" */
   const taken = new Map<string, number>();
-  /** Toma del almacén lo que haya (hasta `qty`) y devuelve cuánto tomó */
-  const takeStock = (slug: string, variantId: string, qty: number) => {
+  /**
+   * Toma del almacén lo que haya (hasta `qty`) y devuelve cuánto tomó.
+   * `colors` (sólo si difieren de los originales): usa el stock de esa combinación.
+   */
+  const takeStock: TakeStock = (slug, variantId, qty, colors) => {
     const variant = docBySlug.get(slug)?.variants.find((v) => v.id === variantId);
-    if (!variant) return 0;
-    const key = `${slug}|${variantId}`;
-    const free = availableStock(variant.stock) - (taken.get(key) ?? 0);
+    const ck = colors ? colorKey(colors) : "";
+    const stock = ck ? variant?.colorStock?.find((c) => c.key === ck)?.stock : variant?.stock;
+    if (!stock) return 0;
+    const key = `${slug}|${variantId}|${ck}`;
+    const free = availableStock(stock) - (taken.get(key) ?? 0);
     const n = Math.max(0, Math.min(qty, free));
     if (n) taken.set(key, (taken.get(key) ?? 0) + n);
     return n;
@@ -201,7 +209,7 @@ async function createOrder(
     const labelOption = variant.model3d?.labelMount ? product.labelOption : undefined;
     const label = checkLabel(labelOption, line.label, product.name);
     const unitPrice = variant.price + (label && labelOption ? labelOption.price : 0);
-    const fromStock = customized || label ? 0 : takeStock(product.slug, variant.id, quantity);
+    const fromStock = label ? 0 : takeStock(product.slug, variant.id, quantity, customized ? colors : undefined);
     const toProduce = quantity - fromStock;
     if (toProduce) needsProduction(product);
 
@@ -257,13 +265,14 @@ async function createOrder(
   // Reservas de stock + historial
   const movements: StockMovementDoc[] = [];
   for (const [key, qty] of taken) {
-    const [productSlug, variantId] = key.split("|");
+    const [productSlug, variantId, ck] = key.split("|");
+    const target = stockTarget(variantId, ck || undefined);
     await db.products.updateOne(
       { slug: productSlug },
-      { $inc: { "variants.$[v].stock.reserved": qty }, $set: { updatedAt: now } },
-      { arrayFilters: [{ "v.id": variantId }], session },
+      { $inc: { [`${target.path}.reserved`]: qty }, $set: { updatedAt: now } },
+      { arrayFilters: target.arrayFilters, session },
     );
-    movements.push({ productSlug, variantId, type: "reserva", qty, orderCode: code, at: now });
+    movements.push({ productSlug, variantId, ...(ck ? { colorKey: ck } : {}), type: "reserva", qty, orderCode: code, at: now });
   }
   if (movements.length) await db.stockMovements.insertMany(movements, { session });
 
@@ -277,7 +286,7 @@ function buildBundleLine(
   catalog: Product[],
   getProduct: (slug: string) => Product,
   getVariant: (p: Product, variantId: string) => { id: string; name: string; sku: string; model3d?: Model3D },
-  takeStock: (slug: string, variantId: string, qty: number) => number,
+  takeStock: TakeStock,
   needsProduction: (p: Product) => void,
 ) {
   const bundle = resolveBundle(product, catalog)!;
@@ -315,9 +324,17 @@ function buildBundleLine(
   // Componentes: cada uno sale del stock o va a producción por separado
   type Component = NonNullable<OrderLineDoc["bundleItems"]>[number];
   const components = new Map<string, Component>();
-  const addComponent = (p: Product, variant: { id: string; sku: string; name: string }, colors: PartColors | undefined, customized: boolean, qty: number) => {
-    const key = `${p.slug}|${variant.id}|${customized ? JSON.stringify(colors) : ""}`;
-    const fromStock = customized ? 0 : takeStock(p.slug, variant.id, qty);
+  const addComponent = (
+    p: Product,
+    variant: { id: string; sku: string; name: string },
+    colors: PartColors | undefined,
+    customized: boolean,
+    qty: number,
+    /** Con etiqueta: siempre se produce */
+    produce = false,
+  ) => {
+    const key = `${p.slug}|${variant.id}|${customized ? JSON.stringify(colors) : ""}|${produce}`;
+    const fromStock = produce ? 0 : takeStock(p.slug, variant.id, qty, customized ? colors : undefined);
     if (qty - fromStock) needsProduction(p);
     const prev = components.get(key);
     if (prev) {
@@ -341,7 +358,7 @@ function buildBundleLine(
     }
   };
 
-  if (baseProduct && baseVariant) addComponent(baseProduct, baseVariant, base?.colors, !!base?.customized || !!label, quantity);
+  if (baseProduct && baseVariant) addComponent(baseProduct, baseVariant, base?.colors, !!base?.customized || !!label, quantity, !!label);
 
   const contents = new Map<string, { name: string; quantity: number; details?: string }>();
   for (const pick of picks) {

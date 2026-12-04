@@ -85,6 +85,15 @@ export interface StockDoc {
   lowStockAt?: number;
 }
 
+/** Piezas ya impresas en colores distintos a los originales */
+export interface ColorStockDoc {
+  /** colorKey(colors), ej. "color_1:rojo,color_2:blanco" */
+  key: string;
+  /** Combinación completa { partId: filamentId } */
+  colors: Record<string, string>;
+  stock: StockDoc;
+}
+
 export interface VariantDoc {
   /** "default" en productos sin variantes visibles */
   id: string;
@@ -98,7 +107,10 @@ export interface VariantDoc {
   model3d?: Model3DDoc;
   /** false = bloqueada desde el admin */
   active: boolean;
+  /** Stock en los colores originales */
   stock: StockDoc;
+  /** Stock en otras combinaciones de colores */
+  colorStock?: ColorStockDoc[];
 }
 
 export interface BundleItemRefDoc {
@@ -203,7 +215,10 @@ export interface OrderLineDoc {
     fromStock: number;
     toProduce: number;
   }[];
-  /** Unidades que salen del almacén (0 si es personalizado o es un pack) */
+  /**
+   * Unidades que salen del almacén (0 si lleva etiqueta o es un pack). Si la línea tiene
+   * `colors`, salen del stock de esa combinación; si no, del de colores originales.
+   */
   fromStock: number;
   /** Unidades que hay que imprimir */
   toProduce: number;
@@ -245,6 +260,8 @@ export interface StockMovementDoc {
   _id?: ObjectId;
   productSlug: string;
   variantId: string;
+  /** Combinación de colores (sin valor = colores originales) */
+  colorKey?: string;
   type: StockMovementType;
   /** Positivo o negativo */
   qty: number;

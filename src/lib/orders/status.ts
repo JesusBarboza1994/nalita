@@ -1,6 +1,7 @@
 import "server-only";
 import { clientPromise, collections } from "@/lib/db/mongo";
 import type { OrderDoc, OrderStatus, StockMovementDoc } from "@/lib/db/schema";
+import { colorKey, stockTarget } from "@/lib/stock-colors";
 
 export const STATUS_LABEL: Record<OrderStatus, string> = {
   pendiente: "Pendiente",
@@ -23,15 +24,19 @@ export const NEXT_STATUSES: Record<OrderStatus, OrderStatus[]> = {
   cancelado: [],
 };
 
-/** Unidades tomadas del almacén por un pedido, por "slug|variantId" */
+/**
+ * Unidades tomadas del almacén por un pedido, por "slug|variantId|colorKey"
+ * (colorKey vacío = colores originales; las líneas con `colors` salieron del stock de esa combinación)
+ */
 export function stockTaken(order: Pick<OrderDoc, "items">) {
   const taken = new Map<string, number>();
-  const add = (slug: string, variantId: string, n: number) => {
-    if (n > 0) taken.set(`${slug}|${variantId}`, (taken.get(`${slug}|${variantId}`) ?? 0) + n);
+  const add = (slug: string, variantId: string, colors: Record<string, string> | undefined, n: number) => {
+    const key = `${slug}|${variantId}|${colors ? colorKey(colors) : ""}`;
+    if (n > 0) taken.set(key, (taken.get(key) ?? 0) + n);
   };
   for (const line of order.items) {
-    add(line.productSlug, line.variantId, line.fromStock);
-    line.bundleItems?.forEach((b) => add(b.productSlug, b.variantId, b.fromStock));
+    add(line.productSlug, line.variantId, line.colors, line.fromStock);
+    line.bundleItems?.forEach((b) => add(b.productSlug, b.variantId, b.colors, b.fromStock));
   }
   return taken;
 }
@@ -59,19 +64,21 @@ export async function changeOrderStatus(code: string, to: OrderStatus, by: strin
       const movements: StockMovementDoc[] = [];
       if (to === "despachado" || to === "cancelado") {
         for (const [key, qty] of stockTaken(order)) {
-          const [productSlug, variantId] = key.split("|");
+          const [productSlug, variantId, ck] = key.split("|");
+          const target = stockTarget(variantId, ck || undefined);
           const inc =
             to === "despachado"
-              ? { "variants.$[v].stock.onHand": -qty, "variants.$[v].stock.reserved": -qty }
-              : { "variants.$[v].stock.reserved": -qty };
+              ? { [`${target.path}.onHand`]: -qty, [`${target.path}.reserved`]: -qty }
+              : { [`${target.path}.reserved`]: -qty };
           await db.products.updateOne(
             { slug: productSlug },
             { $inc: inc, $set: { updatedAt: now } },
-            { arrayFilters: [{ "v.id": variantId }], session },
+            { arrayFilters: target.arrayFilters, session },
           );
           movements.push({
             productSlug,
             variantId,
+            ...(ck ? { colorKey: ck } : {}),
             type: to === "despachado" ? "salida" : "liberacion",
             qty: -qty,
             orderCode: code,

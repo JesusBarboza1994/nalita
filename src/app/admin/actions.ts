@@ -5,9 +5,11 @@ import { redirect } from "next/navigation";
 import { createSession, deleteSession, requireAdmin, verifyPassword } from "@/lib/auth/session";
 import { CATALOG_TAG } from "@/lib/catalog";
 import { TRANSLUCENT_OPACITY } from "@/config/filaments";
+import { allowedFilaments, toModel } from "@/lib/db/catalog-map";
 import { collections } from "@/lib/db/mongo";
 import { ORDER_STATUSES, type OrderStatus } from "@/lib/db/schema";
 import { changeOrderStatus, StatusError } from "@/lib/orders/status";
+import { colorKey, stockTarget } from "@/lib/stock-colors";
 
 export type ActionState = { error?: string; ok?: string } | undefined;
 
@@ -87,6 +89,7 @@ export async function moveStock(_: ActionState, form: FormData): Promise<ActionS
   const admin = await requireAdmin();
   const slug = str(form, "slug");
   const variantId = str(form, "variantId");
+  const ck = str(form, "colorKey") || undefined;
   const type = str(form, "type");
   const qty = int(form, "qty");
   const note = str(form, "note") || undefined;
@@ -98,19 +101,33 @@ export async function moveStock(_: ActionState, form: FormData): Promise<ActionS
   const { products, stockMovements } = await collections();
   const product = await products.findOne({ slug, "variants.id": variantId });
   const variant = product?.variants.find((v) => v.id === variantId);
-  if (!product || !variant) return { error: "Variante no encontrada" };
+  const stock = ck ? variant?.colorStock?.find((c) => c.key === ck)?.stock : variant?.stock;
+  if (!product || !variant || !stock) return { error: "Variante no encontrada" };
 
-  const delta = type === "ingreso" ? qty : qty - variant.stock.onHand;
+  const delta = type === "ingreso" ? qty : qty - stock.onHand;
   if (delta === 0) return { ok: "Sin cambios" };
   const now = new Date();
   // El filtro por onHand evita pisar un cambio simultáneo (ej. un despacho)
+  const match = ck
+    ? { id: variantId, colorStock: { $elemMatch: { key: ck, "stock.onHand": stock.onHand } } }
+    : { id: variantId, "stock.onHand": stock.onHand };
+  const target = stockTarget(variantId, ck);
   const r = await products.updateOne(
-    { slug, variants: { $elemMatch: { id: variantId, "stock.onHand": variant.stock.onHand } } },
-    { $inc: { "variants.$[v].stock.onHand": delta }, $set: { updatedAt: now } },
-    { arrayFilters: [{ "v.id": variantId }] },
+    { slug, variants: { $elemMatch: match } },
+    { $inc: { [`${target.path}.onHand`]: delta }, $set: { updatedAt: now } },
+    { arrayFilters: target.arrayFilters },
   );
   if (!r.modifiedCount) return { error: "El stock cambió mientras tanto. Recarga e intenta de nuevo." };
-  await stockMovements.insertOne({ productSlug: slug, variantId, type: type as "ingreso" | "ajuste", qty: delta, note, by: admin.email, at: now });
+  await stockMovements.insertOne({
+    productSlug: slug,
+    variantId,
+    ...(ck ? { colorKey: ck } : {}),
+    type: type as "ingreso" | "ajuste",
+    qty: delta,
+    note,
+    by: admin.email,
+    at: now,
+  });
   changed();
   return { ok: type === "ingreso" ? `+${qty} en almacén` : `Stock ajustado (${delta > 0 ? "+" : ""}${delta})` };
 }
@@ -119,15 +136,74 @@ export async function setLowStock(form: FormData) {
   await requireAdmin();
   const value = str(form, "lowStockAt");
   const n = value === "" ? null : Math.max(0, int(form, "lowStockAt"));
+  const target = stockTarget(str(form, "variantId"), str(form, "colorKey") || undefined);
   const { products } = await collections();
   await products.updateOne(
     { slug: str(form, "slug") },
-    n === null || Number.isNaN(n)
-      ? { $unset: { "variants.$[v].stock.lowStockAt": "" } }
-      : { $set: { "variants.$[v].stock.lowStockAt": n } },
-    { arrayFilters: [{ "v.id": str(form, "variantId") }] },
+    n === null || Number.isNaN(n) ? { $unset: { [`${target.path}.lowStockAt`]: "" } } : { $set: { [`${target.path}.lowStockAt`]: n } },
+    { arrayFilters: target.arrayFilters },
   );
   changed(false);
+}
+
+/**
+ * Ingreso de piezas impresas en otra combinación de colores.
+ * Campos: slug, variantId, qty, note y `color:<partId>` por cada parte.
+ */
+export async function addColorStock(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  const slug = str(form, "slug");
+  const variantId = str(form, "variantId");
+  const qty = int(form, "qty");
+  const note = str(form, "note") || undefined;
+  if (Number.isNaN(qty) || qty <= 0 || qty > 100000) return { error: "Ingresa una cantidad mayor a 0" };
+
+  const { products, filaments, stockMovements } = await collections();
+  const product = await products.findOne({ slug, "variants.id": variantId });
+  const variant = product?.variants.find((v) => v.id === variantId);
+  const modelDoc = variant?.model3d ?? product?.model3d;
+  if (!product || !variant || !modelDoc) return { error: "Variante no encontrada" };
+
+  // Combinación completa y válida (los colores bloqueados no se aceptan)
+  const { model } = toModel(modelDoc, allowedFilaments(product, await filaments.find().toArray()));
+  const colors: Record<string, string> = {};
+  for (const part of model.parts) {
+    const color = str(form, `color:${part.id}`) || part.defaultColor;
+    if (color !== part.defaultColor && !(part.editable && part.palette?.includes(color))) {
+      return { error: `Color no permitido en ${part.label}` };
+    }
+    colors[part.id] = color;
+  }
+  if (model.parts.every((part) => colors[part.id] === part.defaultColor)) {
+    return { error: "Son los colores originales: usa el ingreso de la fila principal" };
+  }
+
+  const ck = colorKey(colors);
+  const now = new Date();
+  const exists = variant.colorStock?.some((c) => c.key === ck);
+  const target = stockTarget(variantId, ck);
+  await products.updateOne(
+    { slug },
+    exists
+      ? { $inc: { [`${target.path}.onHand`]: qty }, $set: { updatedAt: now } }
+      : { $push: { "variants.$[v].colorStock": { key: ck, colors, stock: { onHand: qty, reserved: 0 } } }, $set: { updatedAt: now } },
+    { arrayFilters: exists ? target.arrayFilters : [{ "v.id": variantId }] },
+  );
+  await stockMovements.insertOne({ productSlug: slug, variantId, colorKey: ck, type: "ingreso", qty, note, by: admin.email, at: now });
+  changed();
+  return { ok: `+${qty} en almacén` };
+}
+
+/** Quita una combinación de colores sin stock ni reservas */
+export async function removeColorStock(form: FormData) {
+  await requireAdmin();
+  const { products } = await collections();
+  await products.updateOne(
+    { slug: str(form, "slug") },
+    { $pull: { "variants.$[v].colorStock": { key: str(form, "colorKey"), "stock.onHand": 0, "stock.reserved": 0 } } },
+    { arrayFilters: [{ "v.id": str(form, "variantId") }] },
+  );
+  changed();
 }
 
 /* ------------------------- Productos y bloqueos ---------------------------- */

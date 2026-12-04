@@ -1,5 +1,5 @@
 import "server-only";
-import { availableStock } from "@/lib/db/catalog-map";
+import { allowedFilaments, availableStock, toModel } from "@/lib/db/catalog-map";
 import { collections } from "@/lib/db/mongo";
 import { ACTIVE_ORDER_STATUSES, type OrderDoc, type OrderStatus } from "@/lib/db/schema";
 
@@ -68,32 +68,77 @@ export interface InventoryRow {
   available: number;
   toProduce: number;
   lowStockAt?: number;
+  /** Stock en otros colores (sólo piezas con modelo 3D y partes editables) */
+  colorStock: ColorStockRow[];
+  /** Partes del modelo, para cargar stock en otra combinación */
+  parts?: StockPart[];
 }
 
-/** Una fila por variante (los packs no tienen stock propio y no se listan) */
+export interface ColorStockRow {
+  key: string;
+  colors: Record<string, string>;
+  onHand: number;
+  reserved: number;
+  available: number;
+  lowStockAt?: number;
+}
+
+export interface StockPart {
+  id: string;
+  label: string;
+  defaultColor: string;
+  /** Colores permitidos (vacío = parte fija) */
+  palette: string[];
+}
+
+/** Una fila por variante, con su stock en otros colores (los packs no tienen stock propio y no se listan) */
 export async function getInventory(): Promise<InventoryRow[]> {
-  const { products } = await collections();
-  const [docs, pending] = await Promise.all([products.find().sort({ name: 1 }).toArray(), pendingProductionByVariant()]);
+  const { products, filaments } = await collections();
+  const [docs, pending, filamentDocs] = await Promise.all([
+    products.find().sort({ name: 1 }).toArray(),
+    pendingProductionByVariant(),
+    filaments.find().toArray(),
+  ]);
   return docs
     .filter((p) => !p.bundle)
-    .flatMap((p) =>
-      p.variants.map((v) => ({
-        productSlug: p.slug,
-        productName: p.name,
-        productActive: p.active,
-        published: p.published,
-        isBundle: !!p.bundle,
-        variantId: v.id,
-        variantName: v.name,
-        sku: v.sku,
-        variantActive: v.active,
-        onHand: v.stock.onHand,
-        reserved: v.stock.reserved,
-        available: availableStock(v.stock),
-        toProduce: pending.get(`${p.slug}|${v.id}`) ?? 0,
-        lowStockAt: v.stock.lowStockAt,
-      })),
-    );
+    .flatMap((p) => {
+      const allowed = allowedFilaments(p, filamentDocs);
+      return p.variants.map((v) => {
+        const modelDoc = v.model3d ?? p.model3d;
+        const model = modelDoc ? toModel(modelDoc, allowed).model : undefined;
+        const parts = model?.parts.map((part) => ({
+          id: part.id,
+          label: part.label,
+          defaultColor: part.defaultColor,
+          palette: part.editable ? (part.palette ?? []) : [],
+        }));
+        return {
+          productSlug: p.slug,
+          productName: p.name,
+          productActive: p.active,
+          published: p.published,
+          isBundle: !!p.bundle,
+          variantId: v.id,
+          variantName: v.name,
+          sku: v.sku,
+          variantActive: v.active,
+          onHand: v.stock.onHand,
+          reserved: v.stock.reserved,
+          available: availableStock(v.stock),
+          toProduce: pending.get(`${p.slug}|${v.id}`) ?? 0,
+          lowStockAt: v.stock.lowStockAt,
+          colorStock: (v.colorStock ?? []).map((c) => ({
+            key: c.key,
+            colors: c.colors,
+            onHand: c.stock.onHand,
+            reserved: c.stock.reserved,
+            available: availableStock(c.stock),
+            lowStockAt: c.stock.lowStockAt,
+          })),
+          parts: parts?.some((part) => part.palette.length) ? parts : undefined,
+        };
+      });
+    });
 }
 
 export interface ProductionGroup {

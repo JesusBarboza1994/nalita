@@ -5,7 +5,20 @@ import { moveStock, setLowStock } from "../../actions";
 import { FormMessage } from "../../_components/ui";
 
 /** Ingreso de piezas impresas o ajuste por conteo, más el umbral de stock bajo */
-export function StockForm({ slug, variantId, onHand, lowStockAt }: { slug: string; variantId: string; onHand: number; lowStockAt?: number }) {
+export function StockForm({
+  slug,
+  variantId,
+  colorKey,
+  onHand,
+  lowStockAt,
+}: {
+  slug: string;
+  variantId: string;
+  /** Combinación de colores (sin valor = colores originales) */
+  colorKey?: string;
+  onHand: number;
+  lowStockAt?: number;
+}) {
   const [state, action, pending] = useActionState(moveStock, undefined);
   const [type, setType] = useState<"ingreso" | "ajuste">("ingreso");
   return (
@@ -13,6 +26,7 @@ export function StockForm({ slug, variantId, onHand, lowStockAt }: { slug: strin
       <form action={action} className="flex flex-wrap items-center gap-1.5">
         <input type="hidden" name="slug" value={slug} />
         <input type="hidden" name="variantId" value={variantId} />
+        {colorKey && <input type="hidden" name="colorKey" value={colorKey} />}
         <select
           name="type"
           value={type}
@@ -32,16 +46,30 @@ export function StockForm({ slug, variantId, onHand, lowStockAt }: { slug: strin
           placeholder={type === "ingreso" ? "Cant." : undefined}
           required
           className="input h-8 w-20 px-2 py-0 text-xs"
-          aria-label={type === "ingreso" ? "Unidades a ingresar" : "Stock contado"}
+          aria-label={
+            type === "ingreso" ? "Unidades a ingresar" : "Stock contado"
+          }
         />
-        <input name="note" placeholder="Nota (opcional)" className="input h-8 w-32 px-2 py-0 text-xs" aria-label="Nota" />
-        <button disabled={pending} className="btn-primary h-8 px-3 py-0 text-xs disabled:opacity-60">
+        <input
+          name="note"
+          placeholder="Nota (opcional)"
+          className="input h-8 w-32 px-2 py-0 text-xs"
+          aria-label="Nota"
+        />
+        <button
+          disabled={pending}
+          className="btn-primary h-8 px-3 py-0 text-xs disabled:opacity-60"
+        >
           {pending ? "…" : "Guardar"}
         </button>
       </form>
-      <form action={setLowStock} className="flex items-center gap-1.5 text-xs text-muted-foreground">
+      <form
+        action={setLowStock}
+        className="flex items-center gap-1.5 text-xs text-muted-foreground"
+      >
         <input type="hidden" name="slug" value={slug} />
         <input type="hidden" name="variantId" value={variantId} />
+        {colorKey && <input type="hidden" name="colorKey" value={colorKey} />}
         Alertar con ≤
         <input
           name="lowStockAt"
