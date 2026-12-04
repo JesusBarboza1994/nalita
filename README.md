@@ -130,6 +130,8 @@ Las fotos y los modelos 3D se suben a Cloudinary con `pnpm upload:cloudinary`, o
   - **Producción**: piezas por imprimir agrupadas por pieza y colores.
   - **Inventario**: almacén, reservado, disponible y a producir por variante; ingresos y conteos.
     "+ Stock en otro color" registra piezas ya impresas en otra combinación (quedan como filas debajo de la variante).
+    Al ingresar stock, se asigna solo a los pedidos que esperan esa pieza (pendiente, confirmado o en producción,
+    el que vence primero): pasa de "a producir" a "del almacén" y queda reservado. Las piezas con etiqueta no se asignan.
   - **Productos**: publicar/bloquear productos y variantes, bloquear colores por producto.
   - **Filamentos**: alta, edición y activación de colores.
 - Variables necesarias en el deploy: `MONGO_URI`, `MONGO_DB`, `SESSION_SECRET`, `CLOUDINARY_CLOUD_NAME` (o `CLOUD_NAME`)

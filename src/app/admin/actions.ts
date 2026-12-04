@@ -7,7 +7,8 @@ import { CATALOG_TAG } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 import { TRANSLUCENT_OPACITY } from "@/config/filaments";
 import { allowedFilaments, toModel } from "@/lib/db/catalog-map";
-import { collections } from "@/lib/db/mongo";
+import { clientPromise, collections } from "@/lib/db/mongo";
+import { allocateToOrders } from "@/lib/orders/allocate";
 import { ORDER_STATUSES, type OrderStatus } from "@/lib/db/schema";
 import { changeOrderStatus, StatusError } from "@/lib/orders/status";
 import { colorKey, stockTarget } from "@/lib/stock-colors";
@@ -128,6 +129,22 @@ export async function setItemPrice(_: ActionState, form: FormData): Promise<Acti
 
 /* ------------------------------- Inventario ------------------------------- */
 
+/** Tras un ingreso: el stock libre va a los pedidos que esperan esa pieza. Devuelve el texto para el admin */
+async function allocate(slug: string, variantId: string, key: string | undefined, by: string) {
+  const client = await clientPromise;
+  const db = await collections();
+  const session = client.startSession();
+  let assigned: { code: string; qty: number }[] = [];
+  try {
+    await session.withTransaction(async () => {
+      assigned = await allocateToOrders(db, session, slug, variantId, key, by);
+    });
+  } finally {
+    await session.endSession();
+  }
+  return assigned.length ? ` · asignado a ${assigned.map((a) => `${a.code} (${a.qty})`).join(", ")}` : "";
+}
+
 /**
  * Movimiento de stock manual:
  *  - ingreso: suma unidades impresas al almacén
@@ -176,8 +193,9 @@ export async function moveStock(_: ActionState, form: FormData): Promise<ActionS
     by: admin.email,
     at: now,
   });
+  const assignedNote = delta > 0 ? await allocate(slug, variantId, ck, admin.email) : "";
   changed();
-  return { ok: type === "ingreso" ? `+${qty} en almacén` : `Stock ajustado (${delta > 0 ? "+" : ""}${delta})` };
+  return { ok: (type === "ingreso" ? `+${qty} en almacén` : `Stock ajustado (${delta > 0 ? "+" : ""}${delta})`) + assignedNote };
 }
 
 export async function setLowStock(form: FormData) {
@@ -238,8 +256,9 @@ export async function addColorStock(_: ActionState, form: FormData): Promise<Act
     { arrayFilters: exists ? target.arrayFilters : [{ "v.id": variantId }] },
   );
   await stockMovements.insertOne({ productSlug: slug, variantId, colorKey: ck, type: "ingreso", qty, note, by: admin.email, at: now });
+  const assignedNote = await allocate(slug, variantId, ck, admin.email);
   changed();
-  return { ok: `+${qty} en almacén` };
+  return { ok: `+${qty} en almacén${assignedNote}` };
 }
 
 /** Quita una combinación de colores sin stock ni reservas */

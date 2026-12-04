@@ -217,14 +217,18 @@ export interface OrderLineDoc {
     colors?: Record<string, string>;
     fromStock: number;
     toProduce: number;
+    /** Stock del que salieron las unidades: colorKey de otra combinación (sin valor = colores originales) */
+    stockKey?: string;
   }[];
   /**
-   * Unidades que salen del almacén (0 si lleva etiqueta o es un pack). Si la línea tiene
-   * `colors`, salen del stock de esa combinación; si no, del de colores originales.
+   * Unidades que salen del almacén (0 si lleva etiqueta o es un pack). Salen del stock de
+   * colores originales o, si hay `stockKey`, del de esa combinación de colores.
    */
   fromStock: number;
   /** Unidades que hay que imprimir */
   toProduce: number;
+  /** Stock del que salieron las unidades: colorKey de otra combinación (sin valor = colores originales) */
+  stockKey?: string;
 }
 
 export interface OrderDoc {

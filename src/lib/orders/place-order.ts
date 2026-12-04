@@ -230,6 +230,7 @@ async function createOrder(
         label,
         fromStock,
         toProduce,
+        stockKey: fromStock && customized && colors ? colorKey(colors) : undefined,
       }),
     );
     messageItems.push({
@@ -341,6 +342,7 @@ function buildBundleLine(
       prev.quantity += qty;
       prev.fromStock += fromStock;
       prev.toProduce += qty - fromStock;
+      if (fromStock && customized && colors) prev.stockKey = colorKey(colors);
     } else {
       components.set(
         key,
@@ -353,6 +355,7 @@ function buildBundleLine(
           colors: customized ? colors : undefined,
           fromStock,
           toProduce: qty - fromStock,
+          stockKey: fromStock && customized && colors ? colorKey(colors) : undefined,
         }),
       );
     }

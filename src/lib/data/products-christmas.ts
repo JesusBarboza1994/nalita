@@ -105,7 +105,7 @@ const osoModel: Model3D = {
 
 const nacimientoModel: Model3D = {
   src: "/models/nacimiento.glb",
-  parts: [{ id: "nacimiento", label: "Color", defaultColor: "beige-claro", editable: true }],
+  parts: [{ id: "nacimiento", label: "Color", defaultColor: "marron-madera", editable: true }],
 };
 
 const arbolGrandeModel: Model3D = {

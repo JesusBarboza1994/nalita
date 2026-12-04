@@ -1,7 +1,7 @@
 import "server-only";
 import { clientPromise, collections } from "@/lib/db/mongo";
 import type { OrderDoc, OrderStatus, StockMovementDoc } from "@/lib/db/schema";
-import { colorKey, stockTarget } from "@/lib/stock-colors";
+import { stockTarget } from "@/lib/stock-colors";
 
 export const STATUS_LABEL: Record<OrderStatus, string> = {
   pendiente: "Pendiente",
@@ -25,18 +25,18 @@ export const NEXT_STATUSES: Record<OrderStatus, OrderStatus[]> = {
 };
 
 /**
- * Unidades tomadas del almacén por un pedido, por "slug|variantId|colorKey"
- * (colorKey vacío = colores originales; las líneas con `colors` salieron del stock de esa combinación)
+ * Unidades tomadas del almacén por un pedido, por "slug|variantId|stockKey"
+ * (stockKey vacío = colores originales)
  */
 export function stockTaken(order: Pick<OrderDoc, "items">) {
   const taken = new Map<string, number>();
-  const add = (slug: string, variantId: string, colors: Record<string, string> | undefined, n: number) => {
-    const key = `${slug}|${variantId}|${colors ? colorKey(colors) : ""}`;
+  const add = (slug: string, variantId: string, stockKey: string | undefined, n: number) => {
+    const key = `${slug}|${variantId}|${stockKey ?? ""}`;
     if (n > 0) taken.set(key, (taken.get(key) ?? 0) + n);
   };
   for (const line of order.items) {
-    add(line.productSlug, line.variantId, line.colors, line.fromStock);
-    line.bundleItems?.forEach((b) => add(b.productSlug, b.variantId, b.colors, b.fromStock));
+    add(line.productSlug, line.variantId, line.stockKey, line.fromStock);
+    line.bundleItems?.forEach((b) => add(b.productSlug, b.variantId, b.stockKey, b.fromStock));
   }
   return taken;
 }
