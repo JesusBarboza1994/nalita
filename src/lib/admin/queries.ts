@@ -72,6 +72,8 @@ export interface InventoryRow {
   colorStock: ColorStockRow[];
   /** Partes del modelo, para cargar stock en otra combinación */
   parts?: StockPart[];
+  /** Colores originales { partId: filamentId } (lo que cuenta el stock principal) */
+  defaultColors?: Record<string, string>;
 }
 
 export interface ColorStockRow {
@@ -136,6 +138,7 @@ export async function getInventory(): Promise<InventoryRow[]> {
             lowStockAt: c.stock.lowStockAt,
           })),
           parts: parts?.some((part) => part.palette.length) ? parts : undefined,
+          defaultColors: parts && Object.fromEntries(parts.map((part) => [part.id, part.defaultColor])),
         };
       });
     });

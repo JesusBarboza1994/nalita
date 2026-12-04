@@ -1,6 +1,6 @@
 {
   "cloudName": "dsa9ilhxg",
-  "generatedAt": "2026-12-04T23:17:41.769Z",
+  "generatedAt": "2026-12-04T23:41:44.081Z",
   "assets": [
     {
       "path": "public/products/monstera-posavasos/monstera-frente.webp",
@@ -49,12 +49,12 @@
       "kind": "image",
       "resourceType": "image",
       "publicId": "nalita3d/figuras/capibara-espiral/capibara-abierto",
-      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796422031/nalita3d/figuras/capibara-espiral/capibara-abierto.webp",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796427704/nalita3d/figuras/capibara-espiral/capibara-abierto.webp",
       "format": "webp",
-      "bytes": 15432,
+      "bytes": 16086,
       "width": 1000,
       "height": 1000,
-      "version": 1796422031
+      "version": 1796427704
     },
     {
       "path": "public/products/capibara-espiral/capibara-cerrado.webp",
@@ -63,12 +63,12 @@
       "kind": "image",
       "resourceType": "image",
       "publicId": "nalita3d/figuras/capibara-espiral/capibara-cerrado",
-      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796422031/nalita3d/figuras/capibara-espiral/capibara-cerrado.webp",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796427704/nalita3d/figuras/capibara-espiral/capibara-cerrado.webp",
       "format": "webp",
-      "bytes": 25240,
+      "bytes": 25062,
       "width": 1000,
       "height": 1000,
-      "version": 1796422031
+      "version": 1796427704
     },
     {
       "path": "public/products/capibara-espiral/capibara-frente.webp",
@@ -77,12 +77,12 @@
       "kind": "image",
       "resourceType": "image",
       "publicId": "nalita3d/figuras/capibara-espiral/capibara-frente",
-      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796422032/nalita3d/figuras/capibara-espiral/capibara-frente.webp",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796427704/nalita3d/figuras/capibara-espiral/capibara-frente.webp",
       "format": "webp",
-      "bytes": 26386,
+      "bytes": 25988,
       "width": 1000,
       "height": 1000,
-      "version": 1796422032
+      "version": 1796427704
     },
     {
       "path": "public/models/capibara.glb",

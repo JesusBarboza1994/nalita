@@ -17,6 +17,7 @@ const out = (slug, name) => join(root, "public/products", slug, name);
 /** Colores de filamento (los mismos de la tienda) */
 const HEX = {
   "beige-claro": "#F1D9C4",
+  "marron-madera": "#B5865B",
   "rosado-pastel": "#F4B8CB",
   translucido: "#F4EFE6",
   terracota: "#D9937A",
@@ -118,7 +119,7 @@ const jobs = [
     name: "capibara",
     async run() {
       const mesh = load3mf(join(root, "models-src/capibara.3mf"));
-      const color = rgb(HEX["beige-claro"]);
+      const color = rgb(HEX["marron-madera"]);
       await shot([{ ...mesh, color }], out("capibara-espiral", "capibara-cerrado.webp"), { azimuth: 25, elevation: 12 });
       await shot([{ ...mesh, color }], out("capibara-espiral", "capibara-frente.webp"), { azimuth: 0, elevation: 8 });
 

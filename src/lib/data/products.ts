@@ -49,7 +49,7 @@ const monsteraModel: Model3D = {
 
 const capybaraModel: Model3D = {
   src: "/models/capibara.glb",
-  parts: [{ id: "color_2", label: "Color", defaultColor: "beige-claro", editable: true }],
+  parts: [{ id: "color_2", label: "Color", defaultColor: "marron-madera", editable: true }],
 };
 
 const smallLampModel: Model3D = {

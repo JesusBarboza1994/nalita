@@ -128,10 +128,17 @@ export default async function InventoryPage() {
                           Borrador
                         </p>
                       )}
-                      {r.parts && (
-                        <p className="text-xs text-muted-foreground">
-                          Colores originales
-                        </p>
+                      {r.defaultColors && (
+                        <div className="mt-1">
+                          <p className="mb-0.5 text-xs font-medium text-muted-foreground">
+                            Colores originales
+                          </p>
+                          <ColorList
+                            colors={r.defaultColors}
+                            filaments={filaments}
+                            parts={labels}
+                          />
+                        </div>
                       )}
                     </td>
                     <td className="px-3 py-3 text-right font-semibold">
