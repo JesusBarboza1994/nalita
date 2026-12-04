@@ -122,7 +122,7 @@ const generalProducts: Product[] = [
     description:
       "Un capibara impreso en una sola pieza, sin pegamento: está hecho de 12 gajos que se deslizan en espiral. Levántalo de la cabeza y se estira como un resorte; apóyalo y vuelve a ser un capibara redondito. Ideal como juguete antiestrés o adorno de escritorio.",
     categorySlugs: ["figuras"],
-    price: 25,
+    price: 30,
     images: [
       { src: "/products/capibara-espiral/capibara-cerrado.webp", alt: "Capibara espiral cerrado" },
       { src: "/products/capibara-espiral/capibara-abierto.webp", alt: "Capibara espiral totalmente abierto" },
@@ -138,8 +138,7 @@ const generalProducts: Product[] = [
     ],
     isNew: true,
     leadTimeDays: 3,
-    // Borrador hasta confirmar el precio
-    published: false,
+    published: true,
     createdAt: "2026-12-04",
   },
 ];
