@@ -52,6 +52,14 @@ const capybaraModel: Model3D = {
   parts: [{ id: "color_2", label: "Color", defaultColor: "beige-claro", editable: true }],
 };
 
+const smallLampModel: Model3D = {
+  src: "/models/lampara-pequena.glb",
+  parts: [
+    { id: "color_1", label: "Cuerpo", defaultColor: "rosado-pastel", editable: true },
+    { id: "color_2", label: "Pantalla", defaultColor: "translucido", editable: true },
+  ],
+};
+
 /**
  * Data mock — reemplazar por consulta a base de datos más adelante.
  *
@@ -135,6 +143,32 @@ const generalProducts: Product[] = [
     specs: [
       { label: "Material", value: "PLA" },
       { label: "Medidas", value: "Aprox. 5,7 × 6,5 × 5,2 cm (cerrado)" },
+    ],
+    isNew: true,
+    leadTimeDays: 3,
+    published: true,
+    createdAt: "2026-12-04",
+  },
+  {
+    id: "p-lampara-pequena",
+    slug: "lampara-pequena",
+    name: "Lámpara Pequeña",
+    shortDescription: "Lámpara de mesa con pantalla translúcida que difunde una luz cálida y suave.",
+    description:
+      "Una lámpara pequeña de líneas suaves: cuerpo torneado y pantalla translúcida que deja pasar una luz cálida y pareja. Perfecta para el velador, el escritorio o el cuarto de los niños. Elige el color del cuerpo y de la pantalla.",
+    categorySlugs: ["lamparas"],
+    price: 40,
+    images: [
+      { src: "/products/lampara-pequena/lampara-pequena.webp", alt: "Lámpara pequeña rosa pastel con pantalla translúcida" },
+      { src: "/products/lampara-pequena/lampara-pequena-encendida.webp", alt: "Lámpara pequeña encendida" },
+    ],
+    model3d: smallLampModel,
+    options: [],
+    variants: [],
+    keywords: ["lampara", "lámpara", "velador", "luz", "mesa", "noche", "translucida", "rosa", "decoracion", "regalo"],
+    specs: [
+      { label: "Material", value: "PLA" },
+      { label: "Medidas", value: "Aprox. 11 × 11 × 13 cm" },
     ],
     isNew: true,
     leadTimeDays: 3,

@@ -1,3 +1,4 @@
+import { swatchBackground } from "@/config/filaments";
 import { getFilamentDocs } from "@/lib/admin/queries";
 import { requireAdmin } from "@/lib/auth/session";
 import { setFilamentActive } from "../../actions";
@@ -30,7 +31,7 @@ export default async function FilamentsPage() {
                 <tr key={f._id} className={f.active ? "" : "opacity-60"}>
                   <td className="px-4 py-2.5">
                     <span className="flex items-center gap-2">
-                      <span className="h-6 w-6 shrink-0 rounded-full border border-black/10" style={{ backgroundColor: f.hex }} />
+                      <span className="h-6 w-6 shrink-0 rounded-full border border-black/10" style={{ background: swatchBackground(f) }} />
                       <span>
                         <span className="font-medium">{f.name}</span>
                         <span className="block font-mono text-xs text-muted-foreground">{f._id}</span>
@@ -38,7 +39,7 @@ export default async function FilamentsPage() {
                     </span>
                   </td>
                   <td className="px-3 py-2.5">
-                    <FilamentForm filament={{ id: f._id, name: f.name, hex: f.hex }} compact />
+                    <FilamentForm filament={{ id: f._id, name: f.name, hex: f.hex, translucent: !!f.opacity && f.opacity < 1 }} compact />
                   </td>
                   <td className="px-3 py-2.5">
                     <form action={setFilamentActive}>

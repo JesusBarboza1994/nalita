@@ -1,6 +1,6 @@
 {
   "cloudName": "dsa9ilhxg",
-  "generatedAt": "2026-12-04T23:09:56.959Z",
+  "generatedAt": "2026-12-04T23:17:41.769Z",
   "assets": [
     {
       "path": "public/products/monstera-posavasos/monstera-frente.webp",
@@ -215,6 +215,46 @@
       "width": 1000,
       "height": 1000,
       "version": 1796417448
+    },
+    {
+      "path": "public/products/lampara-pequena/lampara-pequena.webp",
+      "productSlug": "lampara-pequena",
+      "category": "lamparas",
+      "kind": "image",
+      "resourceType": "image",
+      "publicId": "nalita3d/lamparas/lampara-pequena/lampara-pequena",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796426261/nalita3d/lamparas/lampara-pequena/lampara-pequena.webp",
+      "format": "webp",
+      "bytes": 9684,
+      "width": 1000,
+      "height": 1000,
+      "version": 1796426261
+    },
+    {
+      "path": "public/products/lampara-pequena/lampara-pequena-encendida.webp",
+      "productSlug": "lampara-pequena",
+      "category": "lamparas",
+      "kind": "image",
+      "resourceType": "image",
+      "publicId": "nalita3d/lamparas/lampara-pequena/lampara-pequena-encendida",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796426261/nalita3d/lamparas/lampara-pequena/lampara-pequena-encendida.webp",
+      "format": "webp",
+      "bytes": 8412,
+      "width": 1000,
+      "height": 1000,
+      "version": 1796426261
+    },
+    {
+      "path": "public/models/lampara-pequena.glb",
+      "productSlug": "lampara-pequena",
+      "category": "lamparas",
+      "kind": "model",
+      "resourceType": "raw",
+      "publicId": "nalita3d/lamparas/lampara-pequena/lampara-pequena.glb",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/raw/upload/v1796426262/nalita3d/lamparas/lampara-pequena/lampara-pequena.glb",
+      "format": "glb",
+      "bytes": 205868,
+      "version": 1796426262
     },
     {
       "path": "public/assets/christmas/arbol-grande.png",

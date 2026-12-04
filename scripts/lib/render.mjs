@@ -6,8 +6,9 @@ const sharp = createRequire(import.meta.url)("sharp");
 
 /**
  * @param {string} file  salida (.png / .webp / .jpg)
- * @param {{ positions: Float32Array, indices: Uint32Array|number[], color: [number,number,number] }[]} meshes
- *        posiciones en mm, Z hacia arriba; color sRGB 0-255
+ * @param {{ positions: Float32Array, indices: Uint32Array|number[], color: [number,number,number], opacity?: number, glow?: number }[]} meshes
+ *        posiciones en mm, Z hacia arriba; color sRGB 0-255; opacity < 1 = translúcido;
+ *        glow 0-1 = la pieza emite luz (ej. pantalla de lámpara encendida)
  * @param {{ azimuth?: number, elevation?: number, size?: number, margin?: number, background?: [number,number,number], ss?: number }} opts
  *        azimuth 0 = mirando desde −Y (el frente), en grados; elevation en grados
  */
@@ -69,9 +70,13 @@ export async function renderPhoto(file, meshes, { azimuth = 0, elevation = 15, s
   const fill = norm([0.8, -0.3, 0.3]);
   const zb = new Float32Array(W * H).fill(-Infinity);
   const lin = (c) => Math.pow(c / 255, 2.2);
+  // Primero las piezas opacas; las translúcidas se mezclan encima, de atrás hacia adelante
+  const deferred = [];
   for (const m of meshes) {
     const P = m.positions, I = m.indices;
     const base = m.color.map(lin);
+    const alpha = m.opacity ?? 1;
+    const glow = m.glow ?? 0;
     for (let t = 0; t < I.length; t += 3) {
       const A = [P[I[t] * 3], P[I[t] * 3 + 1], P[I[t] * 3 + 2]];
       const B = [P[I[t + 1] * 3], P[I[t + 1] * 3 + 1], P[I[t + 1] * 3 + 2]];
@@ -82,27 +87,37 @@ export async function renderPhoto(file, meshes, { azimuth = 0, elevation = 15, s
       n = n.map((x) => x / nl);
       if (dot(n, fwd) > 0) n = n.map((x) => -x); // cara hacia la cámara (doble cara)
       const light = 0.22 + 0.68 * Math.max(0, dot(n, key)) + 0.22 * Math.max(0, dot(n, fill)) + 0.08 * Math.max(0, n[2]);
-      const col = base.map((c) => Math.pow(Math.min(1, c * light), 1 / 2.2) * 255);
-      const [a2, b2, c2] = [A, B, C].map((p) => toScreen(project(p)));
-      const d = (b2[0] - a2[0]) * (c2[1] - a2[1]) - (c2[0] - a2[0]) * (b2[1] - a2[1]);
-      if (Math.abs(d) < 1e-12) continue;
-      const x0 = Math.max(0, Math.floor(Math.min(a2[0], b2[0], c2[0])));
-      const x1 = Math.min(W - 1, Math.ceil(Math.max(a2[0], b2[0], c2[0])));
-      const y0 = Math.max(0, Math.floor(Math.min(a2[1], b2[1], c2[1])));
-      const y1 = Math.min(H - 1, Math.ceil(Math.max(a2[1], b2[1], c2[1])));
-      for (let y = y0; y <= y1; y++)
-        for (let x = x0; x <= x1; x++) {
-          const w0 = ((b2[0] - x) * (c2[1] - y) - (c2[0] - x) * (b2[1] - y)) / d;
-          const w1 = ((c2[0] - x) * (a2[1] - y) - (a2[0] - x) * (c2[1] - y)) / d;
-          const w2 = 1 - w0 - w1;
-          if (w0 < 0 || w1 < 0 || w2 < 0) continue;
-          const z = w0 * a2[2] + w1 * b2[2] + w2 * c2[2];
-          if (z > zb[y * W + x]) {
-            zb[y * W + x] = z;
-            img.set(col, (y * W + x) * 3);
-          }
-        }
+      const col = base.map((c) => Math.pow(Math.min(1, c * (light * (1 - glow) + 1.15 * glow)), 1 / 2.2) * 255);
+      const tri = [A, B, C].map((p) => toScreen(project(p)));
+      if (alpha < 1) deferred.push({ tri, col, alpha, depth: (tri[0][2] + tri[1][2] + tri[2][2]) / 3 });
+      else raster(tri, col, 1);
     }
+  }
+  deferred.sort((a, b) => a.depth - b.depth);
+  for (const t of deferred) raster(t.tri, t.col, t.alpha);
+
+  function raster([a2, b2, c2], col, alpha) {
+    const d = (b2[0] - a2[0]) * (c2[1] - a2[1]) - (c2[0] - a2[0]) * (b2[1] - a2[1]);
+    if (Math.abs(d) < 1e-12) return;
+    const x0 = Math.max(0, Math.floor(Math.min(a2[0], b2[0], c2[0])));
+    const x1 = Math.min(W - 1, Math.ceil(Math.max(a2[0], b2[0], c2[0])));
+    const y0 = Math.max(0, Math.floor(Math.min(a2[1], b2[1], c2[1])));
+    const y1 = Math.min(H - 1, Math.ceil(Math.max(a2[1], b2[1], c2[1])));
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) {
+        const w0 = ((b2[0] - x) * (c2[1] - y) - (c2[0] - x) * (b2[1] - y)) / d;
+        const w1 = ((c2[0] - x) * (a2[1] - y) - (a2[0] - x) * (c2[1] - y)) / d;
+        const w2 = 1 - w0 - w1;
+        if (w0 < 0 || w1 < 0 || w2 < 0) continue;
+        const z = w0 * a2[2] + w1 * b2[2] + w2 * c2[2];
+        if (z > zb[y * W + x]) {
+          const o = (y * W + x) * 3;
+          if (alpha >= 1) {
+            zb[y * W + x] = z;
+            img.set(col, o);
+          } else for (let k = 0; k < 3; k++) img[o + k] = img[o + k] * (1 - alpha) + col[k] * alpha;
+        }
+      }
   }
 
   const out = Buffer.alloc(W * H * 3);

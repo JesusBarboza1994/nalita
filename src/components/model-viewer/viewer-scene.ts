@@ -3,7 +3,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { filamentHex } from "@/lib/model3d";
+import { filamentHex, filamentOpacity } from "@/lib/model3d";
 import type { LabelMount, LabelValue, Model3D, PartColors, ProductImage } from "@/lib/types";
 
 /* -------------------------------------------------------------------------
@@ -227,7 +227,12 @@ async function instantiate(model: Model3D, colors?: PartColors, label?: LabelVal
     const part = parts.get(material.name) ?? parts.get(o.name);
     const filament = part && (colors?.[part.id] ?? part.defaultColor);
     if (filament) material.color.set(filamentHex(filament));
-    material.roughness = 0.7;
+    const opacity = filament ? filamentOpacity(filament) : 1;
+    material.transparent = opacity < 1;
+    material.opacity = opacity;
+    material.depthWrite = opacity >= 1;
+    material.side = opacity < 1 ? THREE.DoubleSide : THREE.FrontSide;
+    material.roughness = opacity < 1 ? 0.35 : 0.7;
     o.material = material;
   });
   if (model.scale) instance.scale.set(...model.scale);

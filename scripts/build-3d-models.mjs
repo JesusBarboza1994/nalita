@@ -12,6 +12,7 @@
 //     fitMm            { "x": largo, "z": ancho } en mm: escala el modelo a esas medidas
 //                      (sirve para generar varios tamaños desde un mismo archivo)
 //     groups           { "idParte": ["nodo1", "nodo2"] } (sólo .glb)
+//     assembled        true: arma las piezas de un .3mf en su posición original (kits impresos por separado)
 // - Reduce la cantidad de triángulos (los .3mf de impresión pesan decenas de MB)
 // - Comprime con meshopt y guarda en public/models/<out>
 // - Imprime el bloque `model3d` sugerido para pegar en la data del producto
@@ -39,8 +40,8 @@ await MeshoptEncoder.ready;
 /* ------------------------------------------------------------- build ---- */
 
 /** Grupos desde un .3mf: uno por extrusor. Posiciones en metros, Y arriba. */
-function groupsFrom3mf(file) {
-  const { pieces, colors } = read3mf(file);
+function groupsFrom3mf(file, { assembled = false } = {}) {
+  const { pieces, colors } = read3mf(file, { assembled });
   const groups = new Map();
   for (const p of pieces) {
     const g = groups.get(p.extruder) ?? { id: `color_${p.extruder}`, names: new Set(), positions: [], indices: [], offset: 0, color: colors[p.extruder - 1] ?? "#cccccc" };
@@ -95,7 +96,7 @@ async function groupsFromGlb(file, groupsConfig) {
 
 for (const model of models) {
   const file = join(srcDir, model.src);
-  const groupList = model.src.endsWith(".3mf") ? groupsFrom3mf(file) : await groupsFromGlb(file, model.groups);
+  const groupList = model.src.endsWith(".3mf") ? groupsFrom3mf(file, { assembled: model.assembled }) : await groupsFromGlb(file, model.groups);
 
   // Rotación (para que el frente mire a +Z, como el resto de los modelos)
   if (model.rotateY) {

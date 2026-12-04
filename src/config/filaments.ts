@@ -12,6 +12,18 @@ export interface Filament {
   hex: string;
   /** false = no se fabrica con este color (se sigue usando para mostrar pedidos viejos) */
   active?: boolean;
+  /** Filamento translúcido: opacidad en el visor 3D (0-1). Sin valor = opaco */
+  opacity?: number;
+}
+
+/** Opacidad con la que se ve un filamento translúcido */
+export const TRANSLUCENT_OPACITY = 0.55;
+
+/** Fondo CSS de la muestra de color (los translúcidos se ven sobre un damero) */
+export function swatchBackground(f: Pick<Filament, "hex" | "opacity">) {
+  if (!f.opacity || f.opacity >= 1) return f.hex;
+  const alpha = Math.round(f.opacity * 255).toString(16).padStart(2, "0");
+  return `linear-gradient(${f.hex}${alpha}, ${f.hex}${alpha}), repeating-conic-gradient(#c8c8c8 0 25%, #fff 0 50%) 50% / 8px 8px`;
 }
 
 export const seedFilaments: Filament[] = [
@@ -30,6 +42,7 @@ export const seedFilaments: Filament[] = [
   { id: "verde-oliva", name: "Verde oliva", hex: "#68724D" },
   { id: "verde-salvia", name: "Verde salvia", hex: "#A3AF8F" },
   { id: "terracota", name: "Terracota", hex: "#D9937A" },
+  { id: "translucido", name: "Translúcido", hex: "#F4EFE6", opacity: TRANSLUCENT_OPACITY },
 ];
 
 /** Lista vigente (live binding: se reemplaza con setFilaments) */

@@ -169,7 +169,7 @@ try {
   for (const [order, f] of filaments.entries()) {
     const r = await col.filaments.updateOne(
       { _id: f.id },
-      { $setOnInsert: { name: f.name, hex: f.hex, active: true, order, createdAt: now, updatedAt: now } },
+      { $setOnInsert: { name: f.name, hex: f.hex, ...(f.opacity ? { opacity: f.opacity } : {}), active: true, order, createdAt: now, updatedAt: now } },
       { upsert: true },
     );
     log("filamento", f.id, r);

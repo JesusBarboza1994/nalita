@@ -4,6 +4,7 @@ import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { createSession, deleteSession, requireAdmin, verifyPassword } from "@/lib/auth/session";
 import { CATALOG_TAG } from "@/lib/catalog";
+import { TRANSLUCENT_OPACITY } from "@/config/filaments";
 import { collections } from "@/lib/db/mongo";
 import { ORDER_STATUSES, type OrderStatus } from "@/lib/db/schema";
 import { changeOrderStatus, StatusError } from "@/lib/orders/status";
@@ -179,14 +180,20 @@ export async function saveFilament(_: ActionState, form: FormData): Promise<Acti
   const id = str(form, "id") || slugify(name);
   if (!name || !id) return { error: "Falta el nombre" };
   if (!HEX.test(hex)) return { error: "Color inválido (formato #RRGGBB)" };
+  const translucent = form.get("translucent") === "on";
   const { filaments } = await collections();
   const now = new Date();
   if (str(form, "id")) {
-    await filaments.updateOne({ _id: id }, { $set: { name, hex: hex.toUpperCase(), updatedAt: now } });
+    await filaments.updateOne(
+      { _id: id },
+      translucent
+        ? { $set: { name, hex: hex.toUpperCase(), opacity: TRANSLUCENT_OPACITY, updatedAt: now } }
+        : { $set: { name, hex: hex.toUpperCase(), updatedAt: now }, $unset: { opacity: "" } },
+    );
   } else {
     if (await filaments.findOne({ _id: id })) return { error: `Ya existe un filamento "${id}"` };
     const last = await filaments.find().sort({ order: -1 }).limit(1).next();
-    await filaments.insertOne({ _id: id, name, hex: hex.toUpperCase(), active: true, order: (last?.order ?? -1) + 1, createdAt: now, updatedAt: now });
+    await filaments.insertOne({ _id: id, name, hex: hex.toUpperCase(), ...(translucent ? { opacity: TRANSLUCENT_OPACITY } : {}), active: true, order: (last?.order ?? -1) + 1, createdAt: now, updatedAt: now });
   }
   changed();
   return { ok: "Guardado" };

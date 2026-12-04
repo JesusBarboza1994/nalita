@@ -71,7 +71,8 @@ del producto o del pack: el cliente elige "Clásica / Con etiqueta", escribe has
 y elige colores de etiqueta y texto. En 3D se ve la bandeja con el frente recortado (cara plana con
 dos agujeros) y la etiqueta insertada con dos cilindros. El recargo es `labelOption.price`.
 
-Los colores disponibles están en `src/config/filaments.ts`. Los colores elegidos viajan en el carrito y en el WhatsApp.
+Los colores disponibles están en `src/config/filaments.ts`. Un filamento con `opacity` (o marcado "Translúcido"
+en el admin) se ve semitransparente en el visor 3D, ej. la pantalla de la lámpara. Los colores elegidos viajan en el carrito y en el WhatsApp.
 Las piezas sin modelo 3D se muestran en la escena como foto.
 
 ## Categorías de temporada
@@ -98,6 +99,8 @@ Las fotos y los modelos 3D se suben a Cloudinary con `pnpm upload:cloudinary`, o
 
 1. Deja el `.3mf` (o `.glb`) en `models-src/` y regístralo en `models-src/models.json`.
 2. `pnpm models:build [nombre]` genera el `.glb` liviano en `public/models/` (una parte coloreable por extrusor).
+   - `.3mf` con piezas separadas en la cama (ej. cuerpo y pantalla de una lámpara): `"assembled": true` las arma
+     en su posición original.
    - Kits que se imprimen por piezas se arman con un script propio, ej. `pnpm models:monstera`
      (arma la Monstera en `models-src/generated/`, que luego comprime `pnpm models:build monstera`).
 3. `pnpm photos [nombre]` genera fotos de producto (renders) en `public/products/<slug>/`.

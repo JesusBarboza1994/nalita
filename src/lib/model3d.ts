@@ -19,6 +19,11 @@ export function filamentHex(id: string) {
   return getFilament(id)?.hex ?? "#cccccc";
 }
 
+/** 1 = opaco; menos de 1 en filamentos translúcidos */
+export function filamentOpacity(id: string) {
+  return getFilament(id)?.opacity ?? 1;
+}
+
 /** Sólo las partes cuyo color cambió respecto al original: [{ label: "Nariz", value: "Dorado" }] */
 export function describeColors(model: Model3D | undefined, colors: PartColors | undefined) {
   if (!model || !colors) return [];

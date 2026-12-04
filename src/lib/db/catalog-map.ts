@@ -15,7 +15,7 @@ import type { Category, Model3D, Product, ProductImage, ProductVariant, TextLabe
 import type { CategoryDoc, FilamentDoc, ImageDoc, Model3DDoc, ProductDoc, StockDoc, VariantDoc } from "./schema";
 
 export function toFilament(doc: FilamentDoc): Filament {
-  return { id: doc._id, name: doc.name, hex: doc.hex, active: doc.active };
+  return { id: doc._id, name: doc.name, hex: doc.hex, active: doc.active, ...(doc.opacity ? { opacity: doc.opacity } : {}) };
 }
 
 export function toCategory(doc: CategoryDoc): Category {

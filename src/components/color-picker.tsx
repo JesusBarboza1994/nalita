@@ -1,6 +1,6 @@
 "use client";
 
-import { getFilament } from "@/config/filaments";
+import { getFilament, swatchBackground } from "@/config/filaments";
 import { editableParts, paletteFor } from "@/lib/model3d";
 import type { Model3D, PartColors } from "@/lib/types";
 
@@ -42,7 +42,7 @@ export function ColorPicker({
                   className={`h-[26px] w-[26px] rounded-full border border-black/10 transition-transform hover:scale-110 sm:h-7 sm:w-7 ${
                     selected === f.id ? "ring-2 ring-primary ring-offset-2 ring-offset-surface" : ""
                   }`}
-                  style={{ backgroundColor: f.hex }}
+                  style={{ background: swatchBackground(f) }}
                 />
               ))}
             </div>

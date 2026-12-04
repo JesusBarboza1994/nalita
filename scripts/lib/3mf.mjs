@@ -62,13 +62,21 @@ function parseModelSettings(xml) {
         name: pbody.match(/<metadata key="name" value="([^"]*)"\/>/)?.[1],
         extruder: Number(pbody.match(/<metadata key="extruder" value="(\d+)"\/>/)?.[1] ?? objectExtruder[objId]),
         subtype: attr(phead, "subtype"),
+        // Posición de la parte en el modelo original (antes de separarla para imprimir)
+        sourceOffset: ["x", "y", "z"].map((k) => Number(pbody.match(new RegExp(`key="source_offset_${k}" value="([^"]*)"`))?.[1] ?? NaN)),
       };
     }
   }
   return { parts, objectExtruder };
 }
 
-export function read3mf(file, { local = false } = {}) {
+/**
+ * @param {{ local?: boolean, assembled?: boolean }} opts
+ *   local: ignora la posición del objeto en la placa de impresión
+ *   assembled: arma las piezas en su posición original (source_offset de Bambu Studio),
+ *              para kits que se imprimen separados (ej. cuerpo y pantalla de una lámpara)
+ */
+export function read3mf(file, { local = false, assembled = false } = {}) {
   const zip = unzipSync(readFileSync(file));
   const text = (p) => (zip[p.replace(/^\//, "")] ? strFromU8(zip[p.replace(/^\//, "")]) : undefined);
 
@@ -89,7 +97,7 @@ export function read3mf(file, { local = false } = {}) {
   const items = [...main.matchAll(/<item\b([^>]*)\/>/g)].map(([, it]) => ({
     objectId: attr(it, "objectid"),
     // local: ignora la posición del objeto en la placa de impresión
-    transform: local ? parseMatrix() : parseMatrix(attr(it, "transform")),
+    transform: local || assembled ? parseMatrix() : parseMatrix(attr(it, "transform")),
   }));
 
   // Recolecta mallas ya transformadas, con su parte/extrusor
@@ -106,6 +114,10 @@ export function read3mf(file, { local = false } = {}) {
     for (const e of entries) {
       const part = settings.parts[e.key];
       if (part && part.subtype && part.subtype !== "normal_part") continue; // modificadores, soportes, etc.
+      if (assembled && part?.sourceOffset.every(Number.isFinite)) {
+        const [x, y, z] = part.sourceOffset;
+        e.transform = multiply(e.transform, [1, 0, 0, 0, 1, 0, 0, 0, 1, x, y, z]);
+      }
       const extruder = part?.extruder ?? settings.objectExtruder[item.objectId] ?? 1;
       pieces.push({ ...e, name: part?.name ?? `parte_${e.key}`, extruder });
     }

@@ -17,6 +17,8 @@ const out = (slug, name) => join(root, "public/products", slug, name);
 /** Colores de filamento (los mismos de la tienda) */
 const HEX = {
   "beige-claro": "#F1D9C4",
+  "rosado-pastel": "#F4B8CB",
+  translucido: "#F4EFE6",
   terracota: "#D9937A",
   "marron-oscuro": "#6F5034",
   "verde-oscuro": "#2E5E3E",
@@ -49,6 +51,19 @@ async function loadGlb(file, colors) {
     }
   }
   return meshes;
+}
+
+/** .3mf armado, una malla por extrusor (mm, Z arriba) */
+function load3mfParts(file) {
+  const byExtruder = new Map();
+  for (const p of read3mf(file, { assembled: true }).pieces) {
+    const g = byExtruder.get(p.extruder) ?? { positions: [], indices: [] };
+    const offset = g.positions.length / 3;
+    for (let i = 0; i < p.mesh.positions.length; i += 3) g.positions.push(...applyMatrix(p.transform, p.mesh.positions[i], p.mesh.positions[i + 1], p.mesh.positions[i + 2]));
+    for (const i of p.mesh.indices) g.indices.push(i + offset);
+    byExtruder.set(p.extruder, g);
+  }
+  return new Map([...byExtruder].map(([k, g]) => [k, { positions: new Float32Array(g.positions), indices: new Uint32Array(g.indices) }]));
 }
 
 /** .3mf completo en una sola malla (mm, Z arriba) */
@@ -140,6 +155,19 @@ const jobs = [
         return { positions: pos, indices: part.indices.map((v) => remap.get(v)), color };
       });
       await shot(opened, out("capibara-espiral", "capibara-abierto.webp"), { azimuth: 25, elevation: 12 });
+    },
+  },
+  {
+    name: "lampara",
+    async run() {
+      const parts = load3mfParts(join(root, "models-src/lampara pequeña.3mf"));
+      const cuerpo = { ...parts.get(1), color: rgb(HEX["rosado-pastel"]) };
+      const pantalla = { ...parts.get(2), color: rgb(HEX.translucido), opacity: 0.55 };
+      await shot([cuerpo, pantalla], out("lampara-pequena", "lampara-pequena.webp"), { azimuth: 20, elevation: 14 });
+      await shot([cuerpo, { ...pantalla, color: [255, 214, 150], opacity: 0.8, glow: 0.85 }], out("lampara-pequena", "lampara-pequena-encendida.webp"), {
+        azimuth: 20,
+        elevation: 14,
+      });
     },
   },
 ];

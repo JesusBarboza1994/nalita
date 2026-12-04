@@ -275,5 +275,11 @@
     "src": "capibara.3mf",
     "out": "capibara.glb",
     "targetTriangles": 160000
+  },
+  {
+    "src": "lampara pequeña.3mf",
+    "out": "lampara-pequena.glb",
+    "targetTriangles": 60000,
+    "assembled": true
   }
 ]

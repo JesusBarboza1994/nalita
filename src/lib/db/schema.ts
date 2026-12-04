@@ -67,6 +67,8 @@ export interface FilamentDoc {
   hex: string;
   /** false = no se fabrica con este color en ningún producto */
   active: boolean;
+  /** Filamento translúcido: opacidad en el visor 3D (0-1). Sin valor = opaco */
+  opacity?: number;
   order: number;
   createdAt: Date;
   updatedAt: Date;
