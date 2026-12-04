@@ -23,7 +23,7 @@ if (!process.env.MONGO_URI) {
 const jiti = createJiti(import.meta.url, { alias: { "@": join(root, "src") } });
 const { products } = await jiti.import(join(root, "src/lib/data/products.ts"));
 const { categories } = await jiti.import(join(root, "src/lib/data/categories.ts"));
-const { filaments } = await jiti.import(join(root, "src/config/filaments.ts"));
+const { seedFilaments: filaments } = await jiti.import(join(root, "src/config/filaments.ts"));
 
 const manifestPath = join(root, "data/cloudinary-manifest.json");
 if (!existsSync(manifestPath)) {

@@ -19,7 +19,7 @@ export function ProductDetail({ product, categories }: { product: Product; categ
     () =>
       product.variants.length > 0
         ? resolveVariants(product)
-        : [{ id: "default", sku: product.id, name: "", options: {}, price: product.price, compareAtPrice: product.compareAtPrice, images: product.images, available: true }],
+        : [{ id: "default", sku: product.id, name: "", options: {}, price: product.price, compareAtPrice: product.compareAtPrice, images: product.images, available: product.available !== false }],
     [product],
   );
 
@@ -88,6 +88,8 @@ export function ProductDetail({ product, categories }: { product: Product; categ
         price,
         image: variant.images[0],
         customizations: customizations.length ? customizations : undefined,
+        colors: model ? colors : undefined,
+        label: activeLabel ?? undefined,
       },
       quantity,
     );

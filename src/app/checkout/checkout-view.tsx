@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { siteConfig } from "@/config/site";
 import { CashIcon, WhatsAppIcon } from "@/components/icons";
 import { ProductImage } from "@/components/product-image";
 import { cart, useCart } from "@/lib/cart-store";
 import { formatPrice } from "@/lib/format";
 import type { CheckoutCustomer } from "@/lib/types";
-import { buildOrderMessage, generateOrderCode, whatsappLink } from "@/lib/whatsapp";
+import { placeOrderAction } from "./actions";
 
 type Placed = { code: string; link: string };
 
@@ -24,6 +24,8 @@ const FIELDS: { name: keyof CheckoutCustomer; label: string; type?: string; requ
 export function CheckoutView() {
   const { items, subtotal } = useCart();
   const [placed, setPlaced] = useState<Placed | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
 
   if (placed) {
     return (
@@ -63,12 +65,28 @@ export function CheckoutView() {
       reference: data.reference?.trim() || undefined,
       notes: data.notes?.trim() || undefined,
     };
-    const code = generateOrderCode();
-    const link = whatsappLink(buildOrderMessage(code, items, customer));
-    // TODO: cuando haya base de datos, guardar el pedido acá antes de redirigir.
-    window.open(link, "_blank", "noopener,noreferrer");
-    cart.clear();
-    setPlaced({ code, link });
+    setError(null);
+    startTransition(async () => {
+      // El servidor recalcula precios, valida colores/bloqueos y reserva stock
+      const result = await placeOrderAction({
+        customer,
+        items: items.map((i) => ({
+          productSlug: i.productSlug,
+          variantId: i.variantId,
+          quantity: i.quantity,
+          colors: i.colors,
+          label: i.label,
+          bundle: i.bundle,
+        })),
+      });
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      window.open(result.link, "_blank", "noopener,noreferrer");
+      cart.clear();
+      setPlaced({ code: result.code, link: result.link });
+    });
   };
 
   return (
@@ -107,8 +125,13 @@ export function CheckoutView() {
           ))}
         </fieldset>
 
-        <button type="submit" className="btn-whatsapp mt-8 w-full py-3.5 text-base">
-          <WhatsAppIcon /> Confirmar pedido por WhatsApp
+        {error && (
+          <p role="alert" className="mt-6 rounded-brand border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+        <button type="submit" disabled={pending} className="btn-whatsapp mt-8 w-full py-3.5 text-base disabled:opacity-60">
+          <WhatsAppIcon /> {pending ? "Registrando pedido…" : "Confirmar pedido por WhatsApp"}
         </button>
         <p className="mt-3 text-center text-xs text-muted-foreground">{siteConfig.shippingNote}</p>
       </form>

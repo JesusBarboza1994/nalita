@@ -45,8 +45,8 @@ export function LabelEditor({
   const pseudoModel: Model3D = {
     src: "",
     parts: [
-      { id: "plate", label: "Color de la etiqueta", defaultColor: option.plateColor, editable: true },
-      { id: "text", label: "Color del texto", defaultColor: option.textColor, editable: true },
+      { id: "plate", label: "Color de la etiqueta", defaultColor: option.plateColor, editable: true, palette: option.palette },
+      { id: "text", label: "Color del texto", defaultColor: option.textColor, editable: true, palette: option.palette },
     ],
   };
 

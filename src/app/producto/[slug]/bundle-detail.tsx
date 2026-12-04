@@ -160,6 +160,16 @@ export function BundleDetail({ product, categories, bundle }: { product: Product
         image: preset ? product.images[0] : (picks[0]?.item.image ?? product.images[0]),
         bundleItems: contents,
         customizations: baseCustomizations.length ? baseCustomizations : undefined,
+        label: activeLabel ?? undefined,
+        bundle: {
+          sizeId: size.id,
+          baseColors: baseModel ? { ...defaultColors(baseModel), ...baseColors } : undefined,
+          items: picks.map((p) => ({
+            productSlug: p.item.productSlug,
+            variantId: p.item.variantId,
+            colors: p.item.model3d ? fullColors(p) : undefined,
+          })),
+        },
       },
       quantity,
     );

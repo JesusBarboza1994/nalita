@@ -89,6 +89,8 @@ export interface TextLabelOption {
   /** Filamentos por defecto */
   plateColor: string;
   textColor: string;
+  /** Colores permitidos (lo resuelve el catálogo según bloqueos). Si no se define, todos los activos */
+  palette?: string[];
 }
 
 /** Etiqueta elegida por el cliente */
@@ -246,6 +248,11 @@ export interface Product {
   labelOption?: TextLabelOption;
   /** false = no se muestra en la tienda (borrador) */
   published?: boolean;
+  /**
+   * Sólo para productos sin variantes: false = no se puede comprar
+   * (bloqueado desde el admin). Los productos con variantes usan `variants[].available`.
+   */
+  available?: boolean;
   createdAt: string;
 }
 
@@ -304,6 +311,20 @@ export interface CartItem {
   bundleItems?: { name: string; quantity: number; details?: string }[];
   /** Personalizaciones elegidas, ej. [{ label: "Nariz", value: "Dorado" }] */
   customizations?: { label: string; value: string }[];
+  /*
+   * Datos estructurados para que el servidor recalcule precio, stock y
+   * producción (los textos de arriba son sólo para mostrar).
+   */
+  /** Colores elegidos del modelo 3D (todas las partes) */
+  colors?: PartColors;
+  /** Etiqueta personalizada */
+  label?: LabelValue;
+  /** Si es un pack: tamaño, colores de la base y unidades elegidas */
+  bundle?: {
+    sizeId: string;
+    baseColors?: PartColors;
+    items: { productSlug: string; variantId: string; colors?: PartColors }[];
+  };
 }
 
 export interface CheckoutCustomer {
