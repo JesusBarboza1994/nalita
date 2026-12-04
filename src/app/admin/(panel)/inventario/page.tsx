@@ -13,6 +13,7 @@ import {
   PageTitle,
   type FilamentLookup,
 } from "../../_components/ui";
+import { AllocateButton } from "./allocate-button";
 import { ColorStockForm } from "./color-stock-form";
 import { StockForm } from "./stock-form";
 
@@ -61,7 +62,9 @@ export default async function InventoryPage() {
       <PageTitle
         title="Inventario"
         subtitle="Stock físico por variante: en sus colores originales y, debajo, en otras combinaciones de colores. Disponible = en almacén − reservado por pedidos. A producir = piezas de pedidos que aún no se imprimieron."
-      />
+      >
+        <AllocateButton />
+      </PageTitle>
 
       <div className="mb-4 grid grid-cols-3 gap-3">
         {[

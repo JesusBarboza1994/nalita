@@ -261,6 +261,29 @@ export async function addColorStock(_: ActionState, form: FormData): Promise<Act
   return { ok: `+${qty} en almacén${assignedNote}` };
 }
 
+/**
+ * Revisa todo el stock libre y lo asigna a los pedidos que esperan esas piezas
+ * (ej. stock cargado antes de un cambio de color por defecto)
+ */
+export async function allocateAll(): Promise<ActionState> {
+  const admin = await requireAdmin();
+  const { products } = await collections();
+  const docs = await products.find({ bundle: { $exists: false } }, { projection: { slug: 1, variants: 1 } }).toArray();
+  const notes: string[] = [];
+  for (const p of docs) {
+    for (const v of p.variants) {
+      const stocks = [{ key: undefined, stock: v.stock }, ...(v.colorStock ?? []).map((c) => ({ key: c.key, stock: c.stock }))];
+      for (const s of stocks) {
+        if (s.stock.onHand - s.stock.reserved <= 0) continue;
+        const note = await allocate(p.slug, v.id, s.key, admin.email);
+        if (note) notes.push(`${p.slug}${note}`);
+      }
+    }
+  }
+  changed();
+  return { ok: notes.length ? notes.join(" · ") : "No hay pedidos esperando piezas que estén en stock" };
+}
+
 /** Quita una combinación de colores sin stock ni reservas */
 export async function removeColorStock(form: FormData) {
   await requireAdmin();
