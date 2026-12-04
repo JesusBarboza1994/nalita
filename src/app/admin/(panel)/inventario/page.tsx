@@ -89,9 +89,9 @@ export default async function InventoryPage() {
         </Card>
       )}
 
-      <Card className="overflow-x-auto">
+      <Card className="max-h-[calc(100dvh-7rem)] overflow-auto">
         <table className="w-full min-w-[900px] text-sm">
-          <thead className="border-b border-border text-left text-xs uppercase text-muted-foreground">
+          <thead className="sticky top-0 z-10 bg-surface text-left text-xs uppercase text-muted-foreground shadow-[inset_0_-1px_0_var(--border)]">
             <tr>
               <th className="px-4 py-3">Producto</th>
               <th className="px-3 py-3 text-right">Almacén</th>
