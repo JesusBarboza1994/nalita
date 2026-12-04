@@ -98,20 +98,20 @@ const generalProducts: Product[] = [
   {
     id: "p-monstera-posavasos",
     slug: "monstera-posavasos",
-    name: "Monstera Posavasos",
+    name: "Macetera Posavasos",
     shortDescription: "Planta decorativa cuyas hojas son posavasos: se sacan y se vuelven a colgar con imanes.",
     description:
-      "Una Monstera en maceta que además es tu set de posavasos. Cada hoja se sujeta al tallo con un imán: la sacas para apoyar tu vaso y la vuelves a colgar cuando terminas. Las venas van incrustadas en otro color. Elige el color de las hojas, la maceta y los tallos.",
+      "Una macetera con su planta que además es tu set de posavasos. Cada hoja se sujeta al tallo con un imán: la sacas para apoyar tu vaso y la vuelves a colgar cuando terminas. Las venas van incrustadas en otro color. Elige el color de las hojas, la maceta y los tallos.",
     categorySlugs: ["decoracion"],
     price: 70,
     images: [
-      { src: "/products/monstera-posavasos/monstera-frente.webp", alt: "Monstera posavasos con 8 hojas en maceta terracota" },
-      { src: "/products/monstera-posavasos/monstera-lado.webp", alt: "Monstera posavasos vista de costado" },
+      { src: "/products/monstera-posavasos/monstera-frente.webp", alt: "Macetera posavasos con 8 hojas en maceta terracota" },
+      { src: "/products/monstera-posavasos/monstera-lado.webp", alt: "Macetera posavasos vista de costado" },
     ],
     model3d: monsteraModel,
     options: [],
     variants: [],
-    keywords: ["monstera", "planta", "posavasos", "portavasos", "hojas", "maceta", "iman", "imanes", "cocina", "mesa", "regalo"],
+    keywords: ["macetera", "monstera", "planta", "posavasos", "portavasos", "hojas", "maceta", "iman", "imanes", "cocina", "mesa", "regalo"],
     specs: [
       { label: "Material", value: "PLA" },
       { label: "Medidas", value: "Aprox. 20 × 21 × 27 cm (alto)" },
