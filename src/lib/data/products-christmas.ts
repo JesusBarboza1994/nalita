@@ -120,7 +120,7 @@ const arbolGrandeModel: Model3D = {
 /** Bandejas: chica 155×97 mm, mediana 197×123 mm, grande 235×123 mm (generadas desde bandeja.3mf) */
 const trayModel = (size: "chica" | "mediana" | "grande"): Model3D => ({
   src: `/models/bandeja-${size}.glb`,
-  parts: [{ id: "color_1", label: "Bandeja", defaultColor: "beige-claro", editable: true }],
+  parts: [{ id: "color_1", label: "Bandeja", defaultColor: "marron-madera", editable: true }],
   // Versión "con etiqueta": zona plana fija de 50 mm en el centro del frente (sin acanalado,
   // al ras de la punta de las acanaladuras),
   // tapada por una etiqueta de la mitad del largo de la bandeja. Archivos de impresión:
