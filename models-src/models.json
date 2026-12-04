@@ -245,5 +245,35 @@
         "rosado"
       ]
     }
+  },
+  {
+    "src": "generated/monstera_armada.glb",
+    "out": "monstera.glb",
+    "targetTriangles": 120000,
+    "groups": {
+      "maceta": [
+        "maceta"
+      ],
+      "tierra": [
+        "tierra"
+      ],
+      "tallos": [
+        "tallos"
+      ],
+      "hojas_oscuras": [
+        "hojas_oscuras"
+      ],
+      "hojas_claras": [
+        "hojas_claras"
+      ],
+      "venas": [
+        "venas"
+      ]
+    }
+  },
+  {
+    "src": "capibara.3mf",
+    "out": "capibara.glb",
+    "targetTriangles": 160000
   }
 ]

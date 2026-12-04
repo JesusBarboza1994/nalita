@@ -43,3 +43,6 @@ next-env.d.ts
 
 # archivos de impresión generados (scripts/build-label-print.mjs)
 /print
+
+# Modelos armados por scripts (se regeneran desde models-src)
+/models-src/generated/

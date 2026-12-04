@@ -31,6 +31,27 @@ const catPlainModel: Model3D = {
   ],
 };
 
+/* ---- Monstera posavasos (models-src/posavasos_arbol_imanes_v8.3mf → scripts/build-monstera.mjs) ---- */
+
+const monsteraModel: Model3D = {
+  src: "/models/monstera.glb",
+  parts: [
+    { id: "hojas_oscuras", label: "Hojas (tono 1)", defaultColor: "verde-oliva", editable: true },
+    { id: "hojas_claras", label: "Hojas (tono 2)", defaultColor: "verde-salvia", editable: true },
+    { id: "venas", label: "Venas", defaultColor: "blanco", editable: true },
+    { id: "tallos", label: "Tallos", defaultColor: "verde-oscuro", editable: true },
+    { id: "maceta", label: "Maceta", defaultColor: "terracota", editable: true },
+    { id: "tierra", label: "Tierra", defaultColor: "marron-oscuro", editable: true },
+  ],
+};
+
+/* ---- Capibara espiral (models-src/capibara.3mf) ---- */
+
+const capybaraModel: Model3D = {
+  src: "/models/capibara.glb",
+  parts: [{ id: "color_2", label: "Color", defaultColor: "beige-claro", editable: true }],
+};
+
 /**
  * Data mock — reemplazar por consulta a base de datos más adelante.
  *
@@ -65,6 +86,62 @@ const generalProducts: Product[] = [
     isNew: true,
     leadTimeDays: 3,
     createdAt: "2026-11-25",
+  },
+  {
+    id: "p-monstera-posavasos",
+    slug: "monstera-posavasos",
+    name: "Monstera Posavasos",
+    shortDescription: "Planta decorativa cuyas hojas son posavasos: se sacan y se vuelven a colgar con imanes.",
+    description:
+      "Una Monstera en maceta que además es tu set de posavasos. Cada hoja se sujeta al tallo con un imán: la sacas para apoyar tu vaso y la vuelves a colgar cuando terminas. Las venas van incrustadas en otro color. Elige el color de las hojas, la maceta y los tallos.",
+    categorySlugs: ["decoracion"],
+    price: 89,
+    images: [
+      { src: "/products/monstera-posavasos/monstera-frente.webp", alt: "Monstera posavasos con 8 hojas en maceta terracota" },
+      { src: "/products/monstera-posavasos/monstera-lado.webp", alt: "Monstera posavasos vista de costado" },
+    ],
+    model3d: monsteraModel,
+    options: [],
+    variants: [],
+    keywords: ["monstera", "planta", "posavasos", "portavasos", "hojas", "maceta", "iman", "imanes", "cocina", "mesa", "regalo"],
+    specs: [
+      { label: "Material", value: "PLA" },
+      { label: "Medidas", value: "Aprox. 20 × 21 × 27 cm (alto)" },
+      { label: "Incluye", value: "Maceta, 4 tallos y 8 hojas-posavasos con imán" },
+    ],
+    isNew: true,
+    leadTimeDays: 5,
+    // Borrador hasta confirmar el precio
+    published: false,
+    createdAt: "2026-12-04",
+  },
+  {
+    id: "p-capibara-espiral",
+    slug: "capibara-espiral",
+    name: "Capibara Espiral",
+    shortDescription: "Capibara articulado en espiral: levántalo y se estira, apóyalo y vuelve a su forma.",
+    description:
+      "Un capibara impreso en una sola pieza, sin pegamento: está hecho de 12 gajos que se deslizan en espiral. Levántalo de la cabeza y se estira como un resorte; apóyalo y vuelve a ser un capibara redondito. Ideal como juguete antiestrés o adorno de escritorio.",
+    categorySlugs: ["figuras"],
+    price: 25,
+    images: [
+      { src: "/products/capibara-espiral/capibara-cerrado.webp", alt: "Capibara espiral cerrado" },
+      { src: "/products/capibara-espiral/capibara-abierto.webp", alt: "Capibara espiral totalmente abierto" },
+      { src: "/products/capibara-espiral/capibara-frente.webp", alt: "Capibara espiral de frente" },
+    ],
+    model3d: capybaraModel,
+    options: [],
+    variants: [],
+    keywords: ["capibara", "capybara", "espiral", "articulado", "flexi", "antiestres", "juguete", "figura", "escritorio", "regalo"],
+    specs: [
+      { label: "Material", value: "PLA" },
+      { label: "Medidas", value: "Aprox. 5,7 × 6,5 × 5,2 cm (cerrado)" },
+    ],
+    isNew: true,
+    leadTimeDays: 3,
+    // Borrador hasta confirmar el precio
+    published: false,
+    createdAt: "2026-12-04",
   },
 ];
 

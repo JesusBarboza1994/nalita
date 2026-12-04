@@ -94,6 +94,15 @@ categorías y descripción, ordenando por relevancia. Todas las palabras ingresa
 Las fotos y los modelos 3D se suben a Cloudinary con `pnpm upload:cloudinary`, ordenados como
 `nalita3d/<categoria>/<producto>/<archivo>`. El script genera `data/cloudinary-manifest.json`.
 
+## Modelos 3D y fotos
+
+1. Deja el `.3mf` (o `.glb`) en `models-src/` y regístralo en `models-src/models.json`.
+2. `pnpm models:build [nombre]` genera el `.glb` liviano en `public/models/` (una parte coloreable por extrusor).
+   - Kits que se imprimen por piezas se arman con un script propio, ej. `pnpm models:monstera`
+     (arma la Monstera en `models-src/generated/`, que luego comprime `pnpm models:build monstera`).
+3. `pnpm photos [nombre]` genera fotos de producto (renders) en `public/products/<slug>/`.
+4. Agrega el producto en `src/lib/data/`, y corre `pnpm upload:cloudinary` y `pnpm db:seed`.
+
 ## Base de datos (MongoDB)
 
 - Schema: `src/lib/db/schema.ts` · conexión: `src/lib/db/mongo.ts` (`MONGO_URI`, opcional `MONGO_DB`)

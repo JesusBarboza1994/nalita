@@ -27,6 +27,9 @@ export const seedFilaments: Filament[] = [
   { id: "dorado", name: "Dorado", hex: "#E4BD68" },
   { id: "rosado-pastel", name: "Rosado pastel", hex: "#F4B8CB" },
   { id: "verde-oscuro", name: "Verde oscuro", hex: "#2E5E3E" },
+  { id: "verde-oliva", name: "Verde oliva", hex: "#68724D" },
+  { id: "verde-salvia", name: "Verde salvia", hex: "#A3AF8F" },
+  { id: "terracota", name: "Terracota", hex: "#D9937A" },
 ];
 
 /** Lista vigente (live binding: se reemplaza con setFilaments) */

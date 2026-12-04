@@ -1,0 +1,159 @@
+// Genera fotos de producto (renders) desde los modelos 3D, en public/products/<slug>/.
+//
+// Uso:  node scripts/render-photos.mjs            todas
+//       node scripts/render-photos.mjs capibara   sólo las que contienen "capibara"
+//
+// Requiere haber generado los modelos armados (ej. node scripts/build-monstera.mjs).
+import { mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { NodeIO } from "@gltf-transform/core";
+import { applyMatrix, read3mf } from "./lib/3mf.mjs";
+import { renderPhoto } from "./lib/render.mjs";
+
+const root = join(dirname(new URL(import.meta.url).pathname), "..");
+const only = process.argv[2];
+const out = (slug, name) => join(root, "public/products", slug, name);
+
+/** Colores de filamento (los mismos de la tienda) */
+const HEX = {
+  "beige-claro": "#F1D9C4",
+  terracota: "#D9937A",
+  "marron-oscuro": "#6F5034",
+  "verde-oscuro": "#2E5E3E",
+  "verde-oliva": "#68724D",
+  "verde-salvia": "#A3AF8F",
+  blanco: "#F5F2EA",
+};
+const rgb = (hex) => [1, 3, 5].map((o) => parseInt(hex.slice(o, o + 2), 16));
+
+/* ------------------------------- Cargadores ------------------------------- */
+
+/** .glb (Y arriba, metros) → mallas en mm Z arriba, con color por nodo */
+async function loadGlb(file, colors) {
+  const doc = await new NodeIO().read(file);
+  const meshes = [];
+  for (const node of doc.getRoot().listNodes()) {
+    const mesh = node.getMesh();
+    if (!mesh) continue;
+    for (const prim of mesh.listPrimitives()) {
+      const acc = prim.getAttribute("POSITION");
+      const pos = new Float32Array(acc.getCount() * 3);
+      const v = [];
+      for (let i = 0; i < acc.getCount(); i++) {
+        acc.getElement(i, v);
+        pos[i * 3] = v[0] * 1000;
+        pos[i * 3 + 1] = -v[2] * 1000;
+        pos[i * 3 + 2] = v[1] * 1000;
+      }
+      meshes.push({ positions: pos, indices: prim.getIndices().getArray(), color: rgb(HEX[colors[node.getName()]] ?? "#cccccc") });
+    }
+  }
+  return meshes;
+}
+
+/** .3mf completo en una sola malla (mm, Z arriba) */
+function load3mf(file) {
+  const { pieces } = read3mf(file);
+  const positions = [];
+  const indices = [];
+  for (const p of pieces) {
+    const offset = positions.length / 3;
+    for (let i = 0; i < p.mesh.positions.length; i += 3) positions.push(...applyMatrix(p.transform, p.mesh.positions[i], p.mesh.positions[i + 1], p.mesh.positions[i + 2]));
+    for (const i of p.mesh.indices) indices.push(i + offset);
+  }
+  return { positions: new Float32Array(positions), indices: new Uint32Array(indices) };
+}
+
+/** Separa una malla en sus piezas sueltas (componentes conexas) */
+function splitComponents({ positions, indices }) {
+  const n = positions.length / 3;
+  const parent = new Int32Array(n).map((_, i) => i);
+  const find = (a) => {
+    while (parent[a] !== a) a = parent[a] = parent[parent[a]];
+    return a;
+  };
+  for (let i = 0; i < indices.length; i += 3) {
+    const r = find(indices[i + 2]);
+    parent[find(indices[i])] = r;
+    parent[find(indices[i + 1])] = r;
+  }
+  const byRoot = new Map();
+  for (let i = 0; i < indices.length; i += 3) {
+    const r = find(indices[i]);
+    const list = byRoot.get(r) ?? [];
+    list.push(indices[i], indices[i + 1], indices[i + 2]);
+    byRoot.set(r, list);
+  }
+  return [...byRoot.values()].map((idx) => ({ positions, indices: Uint32Array.from(idx) }));
+}
+
+/* ------------------------------- Fotos ------------------------------- */
+
+const jobs = [
+  {
+    name: "monstera",
+    async run() {
+      const colors = { maceta: "terracota", tierra: "marron-oscuro", tallos: "verde-oscuro", hojas_oscuras: "verde-oliva", hojas_claras: "verde-salvia", venas: "blanco" };
+      const meshes = await loadGlb(join(root, "models-src/generated/monstera_armada.glb"), colors);
+      await shot(meshes, out("monstera-posavasos", "monstera-frente.webp"), { azimuth: 0, elevation: 10 });
+      await shot(meshes, out("monstera-posavasos", "monstera-lado.webp"), { azimuth: 40, elevation: 22 });
+    },
+  },
+  {
+    name: "capibara",
+    async run() {
+      const mesh = load3mf(join(root, "models-src/capibara.3mf"));
+      const color = rgb(HEX["beige-claro"]);
+      await shot([{ ...mesh, color }], out("capibara-espiral", "capibara-cerrado.webp"), { azimuth: 25, elevation: 12 });
+      await shot([{ ...mesh, color }], out("capibara-espiral", "capibara-frente.webp"), { azimuth: 0, elevation: 8 });
+
+      // Abierto: cada gajo baja por su ranura en espiral respecto del anterior.
+      // Las ranuras giran ~76° en ~40 mm de alto (espiral derecha): bajar Δ mm gira −ω·Δ.
+      const STEP_MM = 6;
+      const OMEGA = (76 / 40) * (Math.PI / 180);
+      const parts = splitComponents(mesh);
+      const cx = avg(mesh.positions, 0);
+      const cy = avg(mesh.positions, 1);
+      // Orden alrededor del eje, empezando por el gajo de atrás (del que se levanta)
+      const angleOf = (part) => {
+        let sx = 0, sy = 0;
+        for (const i of part.indices) {
+          sx += mesh.positions[i * 3] - cx;
+          sy += mesh.positions[i * 3 + 1] - cy;
+        }
+        return (Math.atan2(sy, sx) - Math.PI / 2 + 4 * Math.PI) % (2 * Math.PI);
+      };
+      parts.sort((a, b) => angleOf(a) - angleOf(b));
+      const opened = parts.map((part, k) => {
+        const drop = k * STEP_MM;
+        const turn = -OMEGA * drop;
+        const [c, s] = [Math.cos(turn), Math.sin(turn)];
+        const used = [...new Set(part.indices)];
+        const remap = new Map(used.map((v, i) => [v, i]));
+        const pos = new Float32Array(used.length * 3);
+        used.forEach((v, i) => {
+          const x = mesh.positions[v * 3] - cx, y = mesh.positions[v * 3 + 1] - cy;
+          pos[i * 3] = cx + x * c - y * s;
+          pos[i * 3 + 1] = cy + x * s + y * c;
+          pos[i * 3 + 2] = mesh.positions[v * 3 + 2] - drop;
+        });
+        return { positions: pos, indices: part.indices.map((v) => remap.get(v)), color };
+      });
+      await shot(opened, out("capibara-espiral", "capibara-abierto.webp"), { azimuth: 25, elevation: 12 });
+    },
+  },
+];
+
+const avg = (p, k) => {
+  let s = 0;
+  for (let i = k; i < p.length; i += 3) s += p[i];
+  return s / (p.length / 3);
+};
+
+async function shot(meshes, file, opts) {
+  mkdirSync(dirname(file), { recursive: true });
+  await renderPhoto(file, meshes, opts);
+  console.log("✓", file.replace(root + "/", ""));
+}
+
+for (const job of jobs.filter((j) => !only || j.name.includes(only))) await job.run();
