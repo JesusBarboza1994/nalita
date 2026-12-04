@@ -4,12 +4,14 @@ import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { createSession, deleteSession, requireAdmin, verifyPassword } from "@/lib/auth/session";
 import { CATALOG_TAG } from "@/lib/catalog";
+import { formatPrice } from "@/lib/format";
 import { TRANSLUCENT_OPACITY } from "@/config/filaments";
 import { allowedFilaments, toModel } from "@/lib/db/catalog-map";
 import { collections } from "@/lib/db/mongo";
 import { ORDER_STATUSES, type OrderStatus } from "@/lib/db/schema";
 import { changeOrderStatus, StatusError } from "@/lib/orders/status";
 import { colorKey, stockTarget } from "@/lib/stock-colors";
+
 
 export type ActionState = { error?: string; ok?: string } | undefined;
 
@@ -76,6 +78,52 @@ export async function setOrderPaid(form: FormData) {
     { $set: { "payment.paid": form.get("paid") === "1", updatedAt: new Date() } },
   );
   changed(false);
+}
+
+/** Cambia el precio por unidad de un ítem (descuentos) y recalcula el total */
+export async function setItemPrice(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  const code = str(form, "code");
+  const index = int(form, "index");
+  const raw = str(form, "price").replace(",", ".");
+  const price = Math.round(Number(raw) * 100) / 100;
+  if (raw === "" || !Number.isFinite(price) || price < 0 || price > 1_000_000) return { error: "Precio inválido" };
+
+  const { orders } = await collections();
+  const order = await orders.findOne({ code });
+  const line = order?.items[index];
+  if (!order || !line) return { error: "Ítem no encontrado" };
+  if (order.status === "cancelado") return { error: "El pedido está cancelado" };
+  if (price === line.unitPrice) return { ok: "Sin cambios" };
+
+  const listPrice = line.listPrice ?? line.unitPrice;
+  const items = order.items.map((l, i) => (i === index ? { ...l, unitPrice: price } : l));
+  const total = items.reduce((s, l) => s + l.unitPrice * l.quantity, 0);
+  const now = new Date();
+  // El filtro por updatedAt evita pisar un cambio simultáneo
+  const r = await orders.updateOne(
+    { _id: order._id, updatedAt: order.updatedAt },
+    {
+      $set: {
+        [`items.${index}.unitPrice`]: price,
+        ...(price === listPrice ? {} : { [`items.${index}.listPrice`]: listPrice }),
+        total,
+        updatedAt: now,
+      },
+      ...(price === listPrice ? { $unset: { [`items.${index}.listPrice`]: "" } } : {}),
+      $push: {
+        statusHistory: {
+          status: order.status,
+          at: now,
+          by: admin.email,
+          note: `Precio de ${line.name}${line.variantName ? ` (${line.variantName})` : ""}: ${formatPrice(line.unitPrice)} → ${formatPrice(price)} c/u. Total ${formatPrice(total)}`,
+        },
+      },
+    },
+  );
+  if (!r.modifiedCount) return { error: "El pedido cambió mientras tanto. Recarga e intenta de nuevo." };
+  changed(false);
+  return { ok: "Precio actualizado" };
 }
 
 /* ------------------------------- Inventario ------------------------------- */

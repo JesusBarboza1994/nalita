@@ -196,7 +196,10 @@ export interface OrderLineDoc {
   sku: string;
   name: string;
   variantName?: string;
+  /** Precio por unidad cobrado (puede tener descuento del admin) */
   unitPrice: number;
+  /** Precio de la tienda al momento del pedido; sólo existe si el admin cambió `unitPrice` */
+  listPrice?: number;
   quantity: number;
   image?: ImageDoc;
   /** Colores elegidos { partId: filamentId }; sólo si difieren de los por defecto */

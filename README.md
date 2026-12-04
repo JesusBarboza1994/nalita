@@ -125,6 +125,8 @@ Las fotos y los modelos 3D se suben a Cloudinary con `pnpm upload:cloudinary`, o
   - **Pedidos**: cola ordenada por fecha límite de despacho y cambio de estado
     (pendiente → confirmado → en producción → listo → despachado → entregado). Despachar descuenta el stock
     reservado; cancelar lo libera.
+    En el detalle se puede cambiar el precio de cada ítem (descuentos): se recalcula el total, se guarda el
+    precio original y queda anotado en el historial.
   - **Producción**: piezas por imprimir agrupadas por pieza y colores.
   - **Inventario**: almacén, reservado, disponible y a producir por variante; ingresos y conteos.
     "+ Stock en otro color" registra piezas ya impresas en otra combinación (quedan como filas debajo de la variante).

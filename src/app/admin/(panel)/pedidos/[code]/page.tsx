@@ -8,6 +8,7 @@ import { whatsappLink } from "@/lib/whatsapp";
 import { setOrderPaid } from "../../../actions";
 import { Card, ColorList, fmtDate, fmtDateTime, PageTitle, relativeDay, StatusBadge, type FilamentLookup } from "../../../_components/ui";
 import { QuickStatus } from "../../quick-status";
+import { ItemPrice } from "./item-price";
 
 export default async function OrderPage({ params }: PageProps<"/admin/pedidos/[code]">) {
   await requireAdmin();
@@ -39,7 +40,14 @@ export default async function OrderPage({ params }: PageProps<"/admin/pedidos/[c
                       {l.variantName && <span className="text-muted-foreground"> · {l.variantName}</span>}
                       <span className="ml-2 font-mono text-xs text-muted-foreground">{l.sku}</span>
                     </p>
-                    <p className="whitespace-nowrap font-semibold">{formatPrice(l.unitPrice * l.quantity)}</p>
+                    <ItemPrice
+                      code={order.code}
+                      index={i}
+                      unitPrice={l.unitPrice}
+                      listPrice={l.listPrice}
+                      quantity={l.quantity}
+                      editable={order.status !== "cancelado"}
+                    />
                   </div>
                   <ColorList colors={l.colors} filaments={filaments} parts={partLabels[`${l.productSlug}|${l.variantId}`]} />
                   {l.label && (
@@ -67,6 +75,17 @@ export default async function OrderPage({ params }: PageProps<"/admin/pedidos/[c
                 </li>
               ))}
             </ul>
+            {(() => {
+              const list = order.items.reduce((s, l) => s + (l.listPrice ?? l.unitPrice) * l.quantity, 0);
+              return (
+                list > order.total && (
+                  <div className="flex justify-between border-t border-border pt-3 text-sm text-muted-foreground">
+                    <span>Descuento</span>
+                    <span>−{formatPrice(list - order.total)}</span>
+                  </div>
+                )
+              );
+            })()}
             <div className="flex justify-between border-t border-border pt-3 font-bold">
               <span>Total</span>
               <span>{formatPrice(order.total)}</span>
