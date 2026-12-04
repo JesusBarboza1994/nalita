@@ -187,11 +187,11 @@ try {
       console.log(`= producto ${doc.slug}`);
       continue;
     }
-    // Conserva lo que se gestiona desde el admin: stock y bloqueos.
+    // Conserva lo que se gestiona desde el admin: stock (también el de otros colores) y bloqueos.
     const prevVariants = new Map(existing.variants.map((v) => [v.id, v]));
     const variants = doc.variants.map((v) => {
       const prev = prevVariants.get(v.id);
-      return prev ? { ...v, active: prev.active, stock: prev.stock } : v;
+      return prev ? { ...v, active: prev.active, stock: prev.stock, ...(prev.colorStock ? { colorStock: prev.colorStock } : {}) } : v;
     });
     const { createdAt, active, blockedFilaments, ...content } = doc;
     await col.products.updateOne({ _id: existing._id }, { $set: { ...content, variants } });
