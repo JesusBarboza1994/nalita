@@ -95,7 +95,7 @@ const generalProducts: Product[] = [
     description:
       "Una Monstera en maceta que además es tu set de posavasos. Cada hoja se sujeta al tallo con un imán: la sacas para apoyar tu vaso y la vuelves a colgar cuando terminas. Las venas van incrustadas en otro color. Elige el color de las hojas, la maceta y los tallos.",
     categorySlugs: ["decoracion"],
-    price: 89,
+    price: 70,
     images: [
       { src: "/products/monstera-posavasos/monstera-frente.webp", alt: "Monstera posavasos con 8 hojas en maceta terracota" },
       { src: "/products/monstera-posavasos/monstera-lado.webp", alt: "Monstera posavasos vista de costado" },
@@ -111,8 +111,7 @@ const generalProducts: Product[] = [
     ],
     isNew: true,
     leadTimeDays: 5,
-    // Borrador hasta confirmar el precio
-    published: false,
+    published: true,
     createdAt: "2026-12-04",
   },
   {
