@@ -193,6 +193,16 @@ const jobs = [
       }
     },
   },
+  {
+    name: "lampara-ola",
+    async run() {
+      const meshes = await loadGlb(join(root, "models-src/generated/lampara_ola_armada.glb"), { base: "blanco", pantalla: "translucido" });
+      const [base, pantalla] = meshes;
+      const slug = "lampara-ola";
+      await shot([base, { ...pantalla, opacity: 0.55 }], out(slug, `${slug}.webp`), { azimuth: 20, elevation: 12 });
+      await shot([base, { ...pantalla, color: [255, 214, 150], opacity: 0.85, glow: 0.85 }], out(slug, `${slug}-encendida.webp`), { azimuth: 20, elevation: 12 });
+    },
+  },
 ];
 
 const avg = (p, k) => {

@@ -307,5 +307,22 @@
         "color_2"
       ]
     }
+  },
+  {
+    "src": "generated/lampara_ola_armada.glb",
+    "out": "lampara-ola.glb",
+    "targetTriangles": 120000,
+    "groups": {
+      "base": [
+        "base"
+      ],
+      "pantalla": [
+        "pantalla"
+      ]
+    },
+    "groupTriangles": {
+      "base": 60000,
+      "pantalla": 40000
+    }
   }
 ]

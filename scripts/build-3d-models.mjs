@@ -12,6 +12,7 @@
 //     fitMm            { "x": largo, "z": ancho } en mm: escala el modelo a esas medidas
 //                      (sirve para generar varios tamaños desde un mismo archivo)
 //     groups           { "idParte": ["nodo1", "nodo2"] } (sólo .glb)
+//     groupTriangles   { "idParte": máximo de triángulos } para repartir el detalle entre partes
 //     assembled        true: arma las piezas de un .3mf en su posición original (kits impresos por separado)
 // - Reduce la cantidad de triángulos (los .3mf de impresión pesan decenas de MB)
 // - Comprime con meshopt y guarda en public/models/<out>
@@ -146,7 +147,9 @@ for (const model of models) {
     for (let i = 0; i < positions.length; i++) positions[i] = (positions[i] - center[i % 3]) * fit[i % 3];
     const indices = new Uint32Array(g.indices);
     const tris = indices.length / 3;
-    const target = Math.min(tris, Math.max(1500, Math.round(tris * ratio))) * 3;
+    // groupTriangles: máximo por parte (ej. una base muy detallada no le quita detalle a la pantalla)
+    const own = model.groupTriangles?.[g.id];
+    const target = (own ? Math.min(tris, own) : Math.min(tris, Math.max(1500, Math.round(tris * ratio)))) * 3;
     const [simplified] =
       target < indices.length ? MeshoptSimplifier.simplify(indices, positions, 3, target, 0.01, ["LockBorder"]) : [indices];
 

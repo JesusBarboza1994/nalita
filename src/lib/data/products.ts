@@ -87,6 +87,15 @@ const petNameOption: TextLabelOption = {
   textColor: "blanco",
 };
 
+/* ---- Lámpara ola (models-src/lampara - pantalla base.3mf → scripts/build-lampara-ola.mjs) ---- */
+const waveLampModel: Model3D = {
+  src: "/models/lampara-ola.glb",
+  parts: [
+    { id: "base", label: "Base", defaultColor: "blanco", editable: true },
+    { id: "pantalla", label: "Pantalla", defaultColor: "translucido", editable: true },
+  ],
+};
+
 /**
  * Data mock — reemplazar por consulta a base de datos más adelante.
  *
@@ -256,6 +265,33 @@ const generalProducts: Product[] = [
     customizable: true,
     isNew: true,
     leadTimeDays: 3,
+    // Borrador hasta confirmar el precio
+    published: false,
+    createdAt: "2026-12-05",
+  },
+  {
+    id: "p-lampara-ola",
+    slug: "lampara-ola",
+    name: "Lámpara Ola",
+    shortDescription: "Lámpara de mesa con pantalla ondulada en espiral que reparte la luz en olas suaves.",
+    description:
+      "Una lámpara de mesa con pantalla translúcida de ondas en espiral: encendida, la luz se reparte en olas cálidas y suaves. La pantalla encaja en una base redonda. Elige el color de la base y de la pantalla.",
+    categorySlugs: ["lamparas"],
+    price: 60,
+    images: [
+      { src: "/products/lampara-ola/lampara-ola.webp", alt: "Lámpara ola con pantalla translúcida ondulada" },
+      { src: "/products/lampara-ola/lampara-ola-encendida.webp", alt: "Lámpara ola encendida" },
+    ],
+    model3d: waveLampModel,
+    options: [],
+    variants: [],
+    keywords: ["lampara", "lámpara", "ola", "ondas", "espiral", "velador", "luz", "mesa", "translucida", "decoracion", "regalo"],
+    specs: [
+      { label: "Material", value: "PLA" },
+      { label: "Medidas", value: "Aprox. 16 × 15 × 20,5 cm" },
+    ],
+    isNew: true,
+    leadTimeDays: 4,
     // Borrador hasta confirmar el precio
     published: false,
     createdAt: "2026-12-05",
