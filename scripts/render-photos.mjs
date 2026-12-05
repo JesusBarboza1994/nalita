@@ -195,7 +195,7 @@ const jobs = [
   {
     name: "lampara-ola",
     async run() {
-      const meshes = await loadGlb(join(root, "models-src/generated/lampara_ola_armada.glb"), { base: "blanco", pantalla: "amarillo-suave" });
+      const meshes = await loadGlb(join(root, "models-src/generated/lampara_ola_armada.glb"), { base: "marron-madera", pantalla: "amarillo-suave" });
       const [base, pantalla] = meshes;
       const slug = "lampara-ola";
       await shot([base, { ...pantalla, opacity: 0.55 }], out(slug, `${slug}.webp`), { azimuth: 20, elevation: 12 });

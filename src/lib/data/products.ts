@@ -91,7 +91,7 @@ const petNameOption: TextLabelOption = {
 const waveLampModel: Model3D = {
   src: "/models/lampara-ola.glb",
   parts: [
-    { id: "base", label: "Base", defaultColor: "blanco", editable: true },
+    { id: "base", label: "Base", defaultColor: "marron-madera", editable: true },
     { id: "pantalla", label: "Pantalla", defaultColor: "amarillo-suave", editable: true },
   ],
 };
