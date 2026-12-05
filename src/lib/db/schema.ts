@@ -172,6 +172,11 @@ export interface ProductDoc {
   active: boolean;
   /** Filamentos que no se usan en este producto, ej. ["dorado"] */
   blockedFilaments: string[];
+  /**
+   * Campos que se cambiaron desde el admin y `pnpm db:seed --update` no debe pisar:
+   * "published", "price", "compareAtPrice", "variant:<id>:price", "size:<id>:price"
+   */
+  adminFields?: string[];
   createdAt: Date;
   updatedAt: Date;
 }

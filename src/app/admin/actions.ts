@@ -169,6 +169,10 @@ export async function moveStock(_: ActionState, form: FormData): Promise<ActionS
   const stock = ck ? variant?.colorStock?.find((c) => c.key === ck)?.stock : variant?.stock;
   if (!product || !variant || !stock) return { error: "Variante no encontrada" };
 
+  // Lo reservado ya está apartado para pedidos: el conteo no puede quedar por debajo
+  if (type === "ajuste" && qty < stock.reserved) {
+    return { error: `Hay ${stock.reserved} reservada(s) para pedidos: el conteo no puede ser menor. Cancela o despacha esos pedidos primero.` };
+  }
   const delta = type === "ingreso" ? qty : qty - stock.onHand;
   if (delta === 0) return { ok: "Sin cambios" };
   const now = new Date();
@@ -314,8 +318,64 @@ export async function setProductFlag(form: FormData) {
   const field = str(form, "field");
   if (field !== "active" && field !== "published") return;
   const { products } = await collections();
-  await products.updateOne({ slug: str(form, "slug") }, { $set: { [field]: form.get("value") === "1", updatedAt: new Date() } });
+  await products.updateOne(
+    { slug: str(form, "slug") },
+    { $set: { [field]: form.get("value") === "1", updatedAt: new Date() }, ...(field === "published" ? { $addToSet: { adminFields: "published" } } : {}) },
+  );
   changed();
+}
+
+/**
+ * Precios de un producto: precio, precio anterior (oferta), precio por variante (vacío = el del
+ * producto) y precio de cada tamaño de pack. Quedan marcados para que el seed no los pise.
+ */
+export async function saveProductPrices(_: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const slug = str(form, "slug");
+  const { products } = await collections();
+  const product = await products.findOne({ slug });
+  if (!product) return { error: "Producto no encontrado" };
+
+  const money = (key: string) => {
+    const raw = str(form, key).replace(",", ".");
+    if (raw === "") return null;
+    const n = Math.round(Number(raw) * 100) / 100;
+    return Number.isFinite(n) && n >= 0 && n <= 1_000_000 ? n : NaN;
+  };
+  const price = money("price");
+  if (price === null || Number.isNaN(price)) return { error: "Precio inválido" };
+  const compareAt = money("compareAtPrice");
+  if (Number.isNaN(compareAt)) return { error: "Precio anterior inválido" };
+  if (compareAt !== null && compareAt <= price) return { error: "El precio anterior (tachado) debe ser mayor al precio" };
+
+  const $set: Record<string, unknown> = { price, updatedAt: new Date() };
+  const $unset: Record<string, ""> = {};
+  const fields = ["price", "compareAtPrice"];
+  if (compareAt === null) $unset.compareAtPrice = "";
+  else $set.compareAtPrice = compareAt;
+
+  for (const [i, v] of product.variants.entries()) {
+    if (!form.has(`variant:${v.id}`)) continue;
+    const p = money(`variant:${v.id}`);
+    if (Number.isNaN(p)) return { error: `Precio inválido en ${v.name || v.id}` };
+    if (p === null) $unset[`variants.${i}.price`] = "";
+    else $set[`variants.${i}.price`] = p;
+    fields.push(`variant:${v.id}:price`);
+  }
+  for (const [i, s] of (product.bundle?.sizes ?? []).entries()) {
+    if (!form.has(`size:${s.id}`)) continue;
+    const p = money(`size:${s.id}`);
+    if (p === null || Number.isNaN(p)) return { error: `Precio inválido en ${s.name}` };
+    $set[`bundle.sizes.${i}.price`] = p;
+    fields.push(`size:${s.id}:price`);
+  }
+
+  await products.updateOne(
+    { _id: product._id },
+    { $set, ...(Object.keys($unset).length ? { $unset } : {}), $addToSet: { adminFields: { $each: fields } } },
+  );
+  changed();
+  return { ok: "Precios guardados" };
 }
 
 export async function setBlockedFilaments(_: ActionState, form: FormData): Promise<ActionState> {

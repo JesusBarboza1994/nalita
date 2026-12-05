@@ -55,6 +55,7 @@ function components(positions, indices) {
 for (const o of ORNAMENTS) {
   const groups = [];
   let removed = 0;
+  let filled = 0;
   for (const p of pieces.filter((x) => x.key.startsWith(`${o.object}:`))) {
     const positions = [];
     for (let i = 0; i < p.mesh.positions.length; i += 3) positions.push(...applyMatrix(p.transform, p.mesh.positions[i], p.mesh.positions[i + 1], p.mesh.positions[i + 2]));
@@ -66,6 +67,17 @@ for (const o of ORNAMENTS) {
         Math.min(...xs) >= o.text.x[0] && Math.max(...xs) <= o.text.x[1] && Math.min(...ys) >= o.text.y[0] && Math.max(...ys) <= o.text.y[1];
       if (inside && p.extruder === 1) removed++;
       else keep.push(...comp);
+    }
+    // La zona roja tiene el hueco de las letras (encastre de 0,8 mm): se rellena subiendo
+    // el fondo del hueco hasta la cara superior, así queda lisa para el nombre nuevo
+    if (p.extruder === 2) {
+      for (let i = 0; i < positions.length; i += 3) {
+        const [x, y, z] = [positions[i], positions[i + 1], positions[i + 2]];
+        if (x >= o.text.x[0] && x <= o.text.x[1] && y >= o.text.y[0] && y <= o.text.y[1] && z > 0.5 && z < NAME_SURFACE_Z - 0.01) {
+          positions[i + 2] = NAME_SURFACE_Z;
+          filled++;
+        }
+      }
     }
     groups.push({ id: `color_${p.extruder}`, positions, indices: keep });
   }
@@ -102,6 +114,6 @@ for (const o of ORNAMENTS) {
 
   const r = (n) => Math.round(n * 10) / 10;
   const nameMount = { center: [r(o.area.cx - c[0]), r(o.area.cy - c[1]), r(NAME_SURFACE_Z - c[2])], widthMm: o.area.w, heightMm: o.area.h };
-  console.log(`✓ esfera-${o.id}.glb: ${removed} letras quitadas · ${r(mx[0] - mn[0])}×${r(mx[1] - mn[1])}×${r(mx[2] - mn[2])} mm`);
+  console.log(`✓ esfera-${o.id}.glb: ${removed} letras quitadas, ${filled} vértices del hueco rellenados · ${r(mx[0] - mn[0])}×${r(mx[1] - mn[1])}×${r(mx[2] - mn[2])} mm`);
   console.log(`  nameMount: ${JSON.stringify(nameMount)}`);
 }

@@ -187,14 +187,32 @@ try {
       console.log(`= producto ${doc.slug}`);
       continue;
     }
-    // Conserva lo que se gestiona desde el admin: stock (también el de otros colores) y bloqueos.
+    // Conserva lo que se gestiona desde el admin: stock (también el de otros colores), bloqueos,
+    // y lo editado en el admin (adminFields: publicado y precios)
+    const admin = new Set(existing.adminFields ?? []);
+    const keep = (target, key, from) => {
+      if (from[key] === undefined) delete target[key];
+      else target[key] = from[key];
+    };
     const prevVariants = new Map(existing.variants.map((v) => [v.id, v]));
     const variants = doc.variants.map((v) => {
       const prev = prevVariants.get(v.id);
-      return prev ? { ...v, active: prev.active, stock: prev.stock, ...(prev.colorStock ? { colorStock: prev.colorStock } : {}) } : v;
+      if (!prev) return v;
+      const merged = { ...v, active: prev.active, stock: prev.stock, ...(prev.colorStock ? { colorStock: prev.colorStock } : {}) };
+      if (admin.has(`variant:${v.id}:price`)) keep(merged, "price", prev);
+      return merged;
     });
     const { createdAt, active, blockedFilaments, ...content } = doc;
-    await col.products.updateOne({ _id: existing._id }, { $set: { ...content, variants } });
+    for (const field of ["published", "price", "compareAtPrice"]) if (admin.has(field)) keep(content, field, existing);
+    if (content.bundle && existing.bundle) {
+      const prevSizes = new Map(existing.bundle.sizes.map((s) => [s.id, s]));
+      content.bundle = {
+        ...content.bundle,
+        sizes: content.bundle.sizes.map((s) => (admin.has(`size:${s.id}:price`) && prevSizes.has(s.id) ? { ...s, price: prevSizes.get(s.id).price } : s)),
+      };
+    }
+    const $unset = Object.fromEntries(["compareAtPrice"].filter((k) => !(k in content) && k in existing).map((k) => [k, ""]));
+    await col.products.updateOne({ _id: existing._id }, { $set: { ...content, variants }, ...(Object.keys($unset).length ? { $unset } : {}) });
     console.log(`~ producto ${doc.slug}`);
   }
 } finally {

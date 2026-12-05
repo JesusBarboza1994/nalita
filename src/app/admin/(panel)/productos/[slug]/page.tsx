@@ -8,6 +8,7 @@ import { setVariantActive } from "../../../actions";
 import { Card, PageTitle } from "../../../_components/ui";
 import { Toggle } from "../../../_components/toggle";
 import { BlockedFilamentsForm } from "./blocked-filaments-form";
+import { PriceForm } from "./price-form";
 
 export default async function ProductAdminPage({ params }: PageProps<"/admin/productos/[slug]">) {
   await requireAdmin();
@@ -24,12 +25,23 @@ export default async function ProductAdminPage({ params }: PageProps<"/admin/pro
       <Link href="/admin/productos" className="text-sm text-muted-foreground hover:text-foreground">← Productos</Link>
       <PageTitle title={product.name} subtitle={`/${product.slug} · ${product.categorySlugs.join(", ")}`}>
         <div className="flex gap-2">
-          <Toggle slug={product.slug} field="published" value={product.published} on="Publicado" off="Borrador" />
-          <Toggle slug={product.slug} field="active" value={product.active} on="Activo" off="Bloqueado" />
+          <Toggle slug={product.slug} field="published" value={product.published} on="Publicado" off="Borrador" onAction="Publicar" offAction="Pasar a borrador" />
+          <Toggle slug={product.slug} field="active" value={product.active} on="Activo" off="Bloqueado" onAction="Desbloquear" offAction="Bloquear" />
         </div>
       </PageTitle>
 
       <div className="grid gap-4 lg:grid-cols-2">
+        <Card className="p-4">
+          <h2 className="font-bold">Precios</h2>
+          <PriceForm
+            slug={product.slug}
+            price={product.price}
+            compareAtPrice={product.compareAtPrice}
+            variants={product.bundle || (product.variants.length === 1 && product.variants[0].id === "default") ? [] : product.variants.map((v) => ({ id: v.id, name: v.name, price: v.price }))}
+            sizes={product.bundle?.sizes.map((s) => ({ id: s.id, name: s.name, price: s.price })) ?? []}
+          />
+        </Card>
+
         <Card className="p-4">
           <h2 className="font-bold">Variantes</h2>
           {product.bundle ? (

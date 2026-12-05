@@ -1,6 +1,6 @@
 {
   "cloudName": "dsa9ilhxg",
-  "generatedAt": "2026-12-05T00:16:34.021Z",
+  "generatedAt": "2026-12-05T00:25:55.834Z",
   "assets": [
     {
       "path": "public/products/monstera-posavasos/monstera-frente.webp",
@@ -393,10 +393,10 @@
       "kind": "model",
       "resourceType": "raw",
       "publicId": "nalita3d/navidad/esfera-mascota-gato/esfera-gato.glb",
-      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/raw/upload/v1796429630/nalita3d/navidad/esfera-mascota-gato/esfera-gato.glb",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/raw/upload/v1796430356/nalita3d/navidad/esfera-mascota-gato/esfera-gato.glb",
       "format": "glb",
-      "bytes": 33716,
-      "version": 1796429630
+      "bytes": 33396,
+      "version": 1796430356
     },
     {
       "path": "public/products/esfera-mascota-gato/esfera-mascota-gato.webp",
@@ -433,10 +433,10 @@
       "kind": "model",
       "resourceType": "raw",
       "publicId": "nalita3d/navidad/esfera-mascota-perro/esfera-huella.glb",
-      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/raw/upload/v1796429631/nalita3d/navidad/esfera-mascota-perro/esfera-huella.glb",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/raw/upload/v1796430356/nalita3d/navidad/esfera-mascota-perro/esfera-huella.glb",
       "format": "glb",
-      "bytes": 72196,
-      "version": 1796429631
+      "bytes": 71652,
+      "version": 1796430356
     },
     {
       "path": "public/products/esfera-mascota-perro/esfera-mascota-perro.webp",

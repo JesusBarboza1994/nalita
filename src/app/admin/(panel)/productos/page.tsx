@@ -12,7 +12,7 @@ export default async function ProductsPage() {
   const products = await getProductDocs();
   return (
     <>
-      <PageTitle title="Productos" subtitle="Bloquea productos, variantes o colores. Un producto bloqueado se ve en la tienda pero no se puede comprar." />
+      <PageTitle title="Productos" subtitle="Publica productos, edita precios (entra al producto) y bloquea productos, variantes o colores. Un producto bloqueado se ve en la tienda pero no se puede comprar." />
       <Card className="overflow-x-auto">
         <table className="w-full min-w-[720px] text-sm">
           <thead className="border-b border-border text-left text-xs uppercase text-muted-foreground">
@@ -40,13 +40,18 @@ export default async function ProductsPage() {
                     </p>
                   </td>
                   <td className="px-3 py-3 text-xs text-muted-foreground">{p.categorySlugs.join(", ")}</td>
-                  <td className="px-3 py-3 text-right">{formatPrice(p.price)}</td>
+                  <td className="px-3 py-3 text-right">
+                    {formatPrice(p.price)}
+                    <Link href={`/admin/productos/${p.slug}`} className="block text-xs font-medium text-primary hover:underline">
+                      Editar
+                    </Link>
+                  </td>
                   <td className="px-3 py-3 text-xs">{p.blockedFilaments.length ? p.blockedFilaments.join(", ") : <span className="text-muted-foreground">—</span>}</td>
                   <td className="px-3 py-3">
-                    <Toggle slug={p.slug} field="published" value={p.published} on="Publicado" off="Borrador" />
+                    <Toggle slug={p.slug} field="published" value={p.published} on="Publicado" off="Borrador" onAction="Publicar" offAction="Pasar a borrador" />
                   </td>
                   <td className="px-3 py-3">
-                    <Toggle slug={p.slug} field="active" value={p.active} on="Activo" off="Bloqueado" />
+                    <Toggle slug={p.slug} field="active" value={p.active} on="Activo" off="Bloqueado" onAction="Desbloquear" offAction="Bloquear" />
                   </td>
                 </tr>
               );
