@@ -50,7 +50,12 @@ export default async function OrderPage({ params }: PageProps<"/admin/pedidos/[c
                     />
                   </div>
                   <ColorList colors={l.colors} filaments={filaments} parts={partLabels[`${l.productSlug}|${l.variantId}`]} />
-                  {l.label && (
+                  {l.label?.kind === "name" && (
+                    <p className="mt-1 text-xs">
+                      ✏️ Nombre “<b>{l.label.text}</b>”
+                    </p>
+                  )}
+                  {l.label && l.label.kind !== "name" && (
                     <p className="mt-1 text-xs">
                       🏷️ Etiqueta “<b>{l.label.text}</b>” · {filaments[l.label.plateColor]?.name ?? l.label.plateColor} con texto{" "}
                       {filaments[l.label.textColor]?.name ?? l.label.textColor}

@@ -18,6 +18,7 @@ import type { ObjectId } from "mongodb";
 import type {
   CategorySeason,
   LabelMount,
+  NameMount,
   Model3DPart,
   ProductOption,
   ProductSpec,
@@ -40,6 +41,7 @@ export interface ImageDoc extends AssetDoc {
 export interface Model3DDoc extends AssetDoc {
   parts: Model3DPart[];
   labelMount?: LabelMount;
+  nameMount?: NameMount;
   scale?: [number, number, number];
   approximate?: boolean;
 }
@@ -206,7 +208,8 @@ export interface OrderLineDoc {
   colors?: Record<string, string>;
   /** Texto legible de los colores, ej. [{ label: "Nariz", value: "Dorado" }] */
   customizations?: { label: string; value: string }[];
-  label?: { text: string; plateColor: string; textColor: string };
+  /** Etiqueta (bandejas) o, con kind "name", nombre sobre la pieza */
+  label?: { kind?: "name"; text: string; plateColor: string; textColor: string };
   /** Contenido del pack. Cada componente reserva/produce por separado */
   bundleItems?: {
     productSlug: string;

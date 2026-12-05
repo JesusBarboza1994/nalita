@@ -79,6 +79,11 @@ export interface LabelMount {
 
 /** Opción de venta: etiqueta con texto personalizado */
 export interface TextLabelOption {
+  /**
+   * "plate" (por defecto): etiqueta opcional con colores propios (bandejas, `labelMount`).
+   * "name": nombre obligatorio en el color de la pieza (`nameMount`), sin colores propios.
+   */
+  kind?: "plate" | "name";
   /** Ej. "Con etiqueta personalizada" */
   name: string;
   description?: string;
@@ -95,9 +100,26 @@ export interface TextLabelOption {
 
 /** Etiqueta elegida por el cliente */
 export interface LabelValue {
+  /** "name" = nombre sobre la pieza (los colores siguen los de la pieza) */
+  kind?: "name";
   text: string;
   plateColor: string;
   textColor: string;
+}
+
+/**
+ * Zona del modelo donde va un nombre personalizado (ej. esferas de mascota).
+ * Coordenadas en mm del .glb (centrado en X/Z, base en Y = 0, frente hacia +Z).
+ */
+export interface NameMount {
+  /** Centro de la zona sobre la cara donde se apoya el texto */
+  center: [number, number, number];
+  /** Ancho máximo del texto: si es más largo, se achica la letra */
+  widthMm: number;
+  /** Alto de las letras */
+  heightMm: number;
+  /** Parte cuyo color usa el texto */
+  textPart: string;
 }
 
 export interface Model3D {
@@ -105,6 +127,8 @@ export interface Model3D {
   parts: Model3DPart[];
   /** Si admite etiqueta personalizada, cómo se monta */
   labelMount?: LabelMount;
+  /** Si lleva un nombre personalizado, dónde se dibuja */
+  nameMount?: NameMount;
   /** Escala [x, y, z] para reutilizar un modelo (ej. otro tamaño de bandeja) */
   scale?: [number, number, number];
   /** true = es una vista referencial, no el modelo exacto */

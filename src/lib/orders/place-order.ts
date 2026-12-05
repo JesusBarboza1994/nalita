@@ -70,11 +70,17 @@ function checkColors(model: Model3D | undefined, colors: PartColors | undefined,
   return { colors: result, customized };
 }
 
-function checkLabel(option: TextLabelOption | undefined, label: LabelValue | undefined, productName: string) {
-  if (!label) return undefined;
+function checkLabel(option: TextLabelOption | undefined, label: LabelValue | undefined, productName: string): LabelValue | undefined {
+  const isName = option?.kind === "name";
+  if (!label) {
+    if (isName) throw new OrderError(`Falta el nombre de "${productName}"`);
+    return undefined;
+  }
   if (!option) throw new OrderError(`"${productName}" no admite etiqueta personalizada`);
   const text = String(label.text ?? "").replace(LABEL_NOT_ALLOWED, "").trim().slice(0, option.maxLength);
-  if (!text) throw new OrderError(`Falta el texto de la etiqueta de "${productName}"`);
+  if (!text) throw new OrderError(isName ? `Falta el nombre de "${productName}"` : `Falta el texto de la etiqueta de "${productName}"`);
+  // Nombre sobre la pieza: usa los colores de la pieza, no tiene colores propios
+  if (isName) return { kind: "name", text, plateColor: option.plateColor, textColor: option.textColor };
   const palette = option.palette ?? [];
   if (!palette.includes(label.plateColor) || !palette.includes(label.textColor)) {
     throw new OrderError(`Uno de los colores de la etiqueta de "${productName}" ya no está disponible`);
@@ -82,11 +88,14 @@ function checkLabel(option: TextLabelOption | undefined, label: LabelValue | und
   return { text, plateColor: label.plateColor, textColor: label.textColor };
 }
 
-const describeLabel = (l: LabelValue) => [
+const describeLabel = (l: LabelValue) =>
+  l.kind === "name"
+    ? [{ label: "Nombre", value: `“${l.text}”` }]
+    : [
   { label: "Etiqueta", value: `“${l.text}”` },
   { label: "Color etiqueta", value: getFilament(l.plateColor)?.name ?? l.plateColor },
   { label: "Color texto", value: getFilament(l.textColor)?.name ?? l.textColor },
-];
+      ];
 
 function randomCode() {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -206,7 +215,7 @@ async function createOrder(
 
     const variant = getVariant(product, String(line.variantId));
     const { colors, customized } = checkColors(variant.model3d, line.colors, product.name);
-    const labelOption = variant.model3d?.labelMount ? product.labelOption : undefined;
+    const labelOption = variant.model3d?.labelMount || variant.model3d?.nameMount ? product.labelOption : undefined;
     const label = checkLabel(labelOption, line.label, product.name);
     const unitPrice = variant.price + (label && labelOption ? labelOption.price : 0);
     const fromStock = label ? 0 : takeStock(product.slug, variant.id, quantity, customized ? colors : undefined);

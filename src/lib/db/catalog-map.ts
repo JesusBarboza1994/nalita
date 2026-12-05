@@ -53,8 +53,8 @@ export function toModel(doc: Model3DDoc, allowed: string[]): { model: Model3D; p
     }
     return { ...part, editable, palette, defaultColor };
   });
-  const { labelMount, scale, approximate } = doc;
-  return { model: { src: doc.url, parts, labelMount, scale, approximate }, producible };
+  const { labelMount, nameMount, scale, approximate } = doc;
+  return { model: { src: doc.url, parts, labelMount, nameMount, scale, approximate }, producible };
 }
 
 function toLabelOption(option: TextLabelOption | undefined, allowed: string[]): TextLabelOption | undefined {

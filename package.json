@@ -11,6 +11,7 @@
     "db:seed": "node --env-file=.env.local scripts/seed-mongo.mjs",
     "db:create-admin": "node --env-file=.env.local scripts/create-admin.mjs",
     "models:monstera": "node scripts/build-monstera.mjs",
+    "models:esferas": "node scripts/build-esferas.mjs",
     "models:build": "node --max-old-space-size=8192 scripts/build-3d-models.mjs",
     "photos": "node --max-old-space-size=8192 scripts/render-photos.mjs"
   },

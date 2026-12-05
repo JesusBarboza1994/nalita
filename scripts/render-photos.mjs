@@ -18,6 +18,7 @@ const out = (slug, name) => join(root, "public/products", slug, name);
 const HEX = {
   "beige-claro": "#F1D9C4",
   "marron-madera": "#B5865B",
+  rojo: "#C12E1F",
   "rosado-pastel": "#F4B8CB",
   translucido: "#F4EFE6",
   terracota: "#D9937A",
@@ -169,6 +170,27 @@ const jobs = [
         azimuth: 20,
         elevation: 14,
       });
+    },
+  },
+  {
+    // Esferas de mascota: con el nombre de ejemplo del archivo original (Nala / Bruce), paradas de frente
+    name: "esfera",
+    async run() {
+      const { pieces } = read3mf(join(root, "models-src/Esfera mascota huella Bruce.3mf"));
+      for (const [slug, object] of [["esfera-mascota-gato", "6"], ["esfera-mascota-perro", "3"]]) {
+        const meshes = pieces
+          .filter((p) => p.key.startsWith(`${object}:`))
+          .map((p) => {
+            const pos = new Float32Array(p.mesh.positions.length);
+            for (let i = 0; i < pos.length; i += 3) {
+              const [x, y, z] = applyMatrix(p.transform, p.mesh.positions[i], p.mesh.positions[i + 1], p.mesh.positions[i + 2]);
+              pos.set([x, -z, y], i);
+            }
+            return { positions: pos, indices: p.mesh.indices, color: rgb(HEX[p.extruder === 1 ? "blanco" : "rojo"]) };
+          });
+        await shot(meshes, out(slug, `${slug}.webp`), { azimuth: 0, elevation: 4 });
+        await shot(meshes, out(slug, `${slug}-lado.webp`), { azimuth: 30, elevation: 14 });
+      }
     },
   },
 ];

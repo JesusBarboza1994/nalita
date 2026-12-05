@@ -81,6 +81,13 @@ Una categoría con `season: { fromMonth, toMonth, label }` se ve todo el año, p
 se resalta en el navbar (va primera, con color `--highlight`), tiene banner en el home y en su página.
 Se calcula con la zona horaria de `siteConfig.timeZone` y se revalida cada hora.
 
+### Nombre personalizado sobre la pieza (esferas de mascota)
+
+Un modelo con `nameMount` (centro, ancho y alto en mm, y la parte cuyo color usa el texto) más una
+`labelOption` con `kind: "name"`: el nombre es obligatorio, se dibuja en relieve sobre la pieza y, si es
+largo, la letra se achica para entrar en el ancho. Las letras originales del .3mf se quitan con
+`pnpm models:esferas` (ver `scripts/build-esferas.mjs`). Estas piezas siempre van a producción.
+
 ## Productos sin publicar
 
 `published: false` oculta un producto de la tienda (útil para borradores sin precio).

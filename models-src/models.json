@@ -281,5 +281,31 @@
     "out": "lampara-pequena.glb",
     "targetTriangles": 60000,
     "assembled": true
+  },
+  {
+    "src": "generated/esfera-gato.glb",
+    "out": "esfera-gato.glb",
+    "targetTriangles": 40000,
+    "groups": {
+      "color_1": [
+        "color_1"
+      ],
+      "color_2": [
+        "color_2"
+      ]
+    }
+  },
+  {
+    "src": "generated/esfera-huella.glb",
+    "out": "esfera-huella.glb",
+    "targetTriangles": 40000,
+    "groups": {
+      "color_1": [
+        "color_1"
+      ],
+      "color_2": [
+        "color_2"
+      ]
+    }
   }
 ]

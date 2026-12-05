@@ -1,4 +1,4 @@
-import type { Model3D, Product, ProductImage } from "@/lib/types";
+import type { Model3D, Product, ProductImage, TextLabelOption } from "@/lib/types";
 import { christmasProducts } from "./products-christmas";
 
 /* ---- Gato Flexi (modelos en models-src/gato_flexi*.glb → scripts/build-3d-models.mjs) ---- */
@@ -58,6 +58,33 @@ const smallLampModel: Model3D = {
     { id: "color_1", label: "Cuerpo", defaultColor: "rosado-pastel", editable: true },
     { id: "color_2", label: "Pantalla", defaultColor: "translucido", editable: true },
   ],
+};
+
+/* ---- Esferas de mascota (models-src/Esfera mascota huella Bruce.3mf → scripts/build-esferas.mjs) ---- */
+const ornamentParts = [
+  { id: "color_1", label: "Borde, copos y nombre", defaultColor: "blanco", editable: true },
+  { id: "color_2", label: "Fondo", defaultColor: "rojo", editable: true },
+];
+const catOrnamentModel: Model3D = {
+  src: "/models/esfera-gato.glb",
+  parts: ornamentParts,
+  nameMount: { center: [1.4, 25, 0.9], widthMm: 40, heightMm: 13, textPart: "color_1" },
+};
+const pawOrnamentModel: Model3D = {
+  src: "/models/esfera-huella.glb",
+  parts: ornamentParts,
+  nameMount: { center: [-0.1, 14.4, 0.9], widthMm: 34, heightMm: 9, textPart: "color_1" },
+};
+/** El nombre de la mascota (obligatorio): si es largo, la letra se achica para entrar */
+const petNameOption: TextLabelOption = {
+  kind: "name",
+  name: "Nombre de tu mascota",
+  description: "Va en relieve en el centro. Si es largo, la letra se achica para que entre.",
+  maxLength: 12,
+  price: 0,
+  placeholder: "Ej. Nala",
+  plateColor: "blanco",
+  textColor: "blanco",
 };
 
 /**
@@ -174,6 +201,64 @@ const generalProducts: Product[] = [
     leadTimeDays: 3,
     published: true,
     createdAt: "2026-12-04",
+  },
+  {
+    id: "p-esfera-mascota-gato",
+    slug: "esfera-mascota-gato",
+    name: "Esfera Mascota Gato",
+    shortDescription: "Adorno navideño con forma de cabeza de gato y el nombre de tu michi.",
+    description:
+      "Una esfera navideña plana con forma de cabeza de gato, bigotes y copos de nieve, con el nombre de tu mascota en relieve. Trae su argolla para colgarla en el árbol. Escribe el nombre y elige los colores.",
+    categorySlugs: ["navidad"],
+    price: 20,
+    images: [
+      { src: "/products/esfera-mascota-gato/esfera-mascota-gato.webp", alt: "Esfera navideña cabeza de gato con nombre" },
+      { src: "/products/esfera-mascota-gato/esfera-mascota-gato-lado.webp", alt: "Esfera navideña cabeza de gato con nombre, vista de costado" },
+    ],
+    model3d: catOrnamentModel,
+    labelOption: petNameOption,
+    options: [],
+    variants: [],
+    keywords: ["esfera", "adorno", "navidad", "gato", "michi", "mascota", "nombre", "personalizado", "arbol", "regalo"],
+    specs: [
+      { label: "Material", value: "PLA" },
+      { label: "Medidas", value: "Aprox. 8,9 × 5,9 cm, 4 mm de espesor" },
+    ],
+    customizable: true,
+    isNew: true,
+    leadTimeDays: 3,
+    // Borrador hasta confirmar el precio
+    published: false,
+    createdAt: "2026-12-05",
+  },
+  {
+    id: "p-esfera-mascota-perro",
+    slug: "esfera-mascota-perro",
+    name: "Esfera Mascota Perro",
+    shortDescription: "Adorno navideño con forma de huella y el nombre de tu perrito.",
+    description:
+      "Una esfera navideña plana con forma de huella, con copos de nieve y el nombre de tu mascota en relieve. Trae su argolla para colgarla en el árbol. Escribe el nombre y elige los colores.",
+    categorySlugs: ["navidad"],
+    price: 20,
+    images: [
+      { src: "/products/esfera-mascota-perro/esfera-mascota-perro.webp", alt: "Esfera navideña huella con nombre" },
+      { src: "/products/esfera-mascota-perro/esfera-mascota-perro-lado.webp", alt: "Esfera navideña huella con nombre, vista de costado" },
+    ],
+    model3d: pawOrnamentModel,
+    labelOption: petNameOption,
+    options: [],
+    variants: [],
+    keywords: ["esfera", "adorno", "navidad", "perro", "huella", "mascota", "nombre", "personalizado", "arbol", "regalo"],
+    specs: [
+      { label: "Material", value: "PLA" },
+      { label: "Medidas", value: "Aprox. 6,9 × 6,5 cm, 4 mm de espesor" },
+    ],
+    customizable: true,
+    isNew: true,
+    leadTimeDays: 3,
+    // Borrador hasta confirmar el precio
+    published: false,
+    createdAt: "2026-12-05",
   },
 ];
 

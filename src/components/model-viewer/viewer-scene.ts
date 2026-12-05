@@ -4,7 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { filamentHex, filamentOpacity } from "@/lib/model3d";
-import type { LabelMount, LabelValue, Model3D, PartColors, ProductImage } from "@/lib/types";
+import type { LabelMount, LabelValue, Model3D, NameMount, PartColors, ProductImage } from "@/lib/types";
 
 /* -------------------------------------------------------------------------
    Escena 3D sin React: carga modelos .glb, aplica colores por parte y
@@ -74,15 +74,16 @@ function loadTexture(src: string) {
  * Textura del texto con efecto de relieve (sombra abajo, brillo arriba),
  * como si el texto estuviera impreso sobresaliendo de la etiqueta.
  */
-function labelTexture(text: string, color: string, aspect: number) {
+function labelTexture(text: string, color: string, aspect: number, { fill = 0.58, maxWidthRatio = 0.86 } = {}) {
   const canvas = document.createElement("canvas");
   canvas.width = 2048;
   canvas.height = Math.max(128, Math.round(2048 / aspect));
   const ctx = canvas.getContext("2d")!;
   const family = getComputedStyle(document.body).fontFamily || "sans-serif";
-  let size = canvas.height * 0.58;
+  // Tamaño de letra según el alto; si el texto es largo se achica hasta entrar en el ancho
+  let size = canvas.height * fill;
   ctx.font = `700 ${size}px ${family}`;
-  const maxWidth = canvas.width * 0.86;
+  const maxWidth = canvas.width * maxWidthRatio;
   const width = ctx.measureText(text).width;
   if (width > maxWidth) size *= maxWidth / width;
   ctx.font = `700 ${size}px ${family}`;
@@ -242,7 +243,36 @@ async function instantiate(model: Model3D, colors?: PartColors, label?: LabelVal
     const first = model.parts[0];
     wrapper.add(addLabel(instance, model.labelMount, (first && colors?.[first.id]) ?? first?.defaultColor ?? "blanco", label));
   }
+  if (label && model.nameMount) {
+    const part = model.parts.find((p) => p.id === model.nameMount!.textPart);
+    const color = (part && (colors?.[part.id] ?? part.defaultColor)) ?? "blanco";
+    const name = addName(model.nameMount, label.text, color);
+    if (name) instance.add(name); // dentro de la instancia: hereda su escala
+  }
   return wrapper;
+}
+
+/**
+ * Nombre personalizado en relieve sobre la cara del modelo (ej. esferas de mascota).
+ * Se dibuja en la zona `nameMount` con el color de la parte `textPart`; los nombres
+ * largos se achican para entrar en el ancho.
+ */
+function addName(mount: NameMount, text: string, color: string) {
+  if (!text.trim()) return undefined;
+  const mm = 0.001;
+  // El plano es más alto que la zona para que las letras (mayúsculas) ocupen su alto
+  const w = mount.widthMm * mm;
+  const h = mount.heightMm * 1.6 * mm;
+  const texture = labelTexture(text.trim(), filamentHex(color), w / h, { fill: 0.62, maxWidthRatio: 0.98 });
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(w, h),
+    new THREE.MeshStandardMaterial({ map: texture, transparent: true, roughness: 0.45, polygonOffset: true, polygonOffsetFactor: -2 }),
+  );
+  mesh.userData.ownGeometry = true;
+  mesh.userData.ownTexture = true;
+  const [x, y, z] = mount.center;
+  mesh.position.set(x * mm, y * mm, (z + 0.6) * mm);
+  return mesh;
 }
 
 async function photoCard(image: ProductImage) {

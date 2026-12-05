@@ -13,12 +13,13 @@ export function sanitizeLabelText(text: string, max: number) {
 }
 
 export function defaultLabel(option: TextLabelOption): LabelValue {
-  return { text: "", plateColor: option.plateColor, textColor: option.textColor };
+  return { ...(option.kind === "name" ? { kind: "name" as const } : {}), text: "", plateColor: option.plateColor, textColor: option.textColor };
 }
 
 /** Datos de la etiqueta para carrito / WhatsApp */
 export function describeLabel(label: LabelValue | null) {
   if (!label) return [];
+  if (label.kind === "name") return [{ label: "Nombre", value: `“${label.text.trim()}”` }];
   return [
     { label: "Etiqueta", value: `“${label.text.trim()}”` },
     { label: "Color etiqueta", value: getFilament(label.plateColor)?.name ?? label.plateColor },
@@ -41,6 +42,28 @@ export function LabelEditor({
   onChange: (value: LabelValue | null) => void;
   title?: string;
 }) {
+  // Nombre sobre la pieza: obligatorio, sin colores propios (usa los de la pieza)
+  if (option.kind === "name") {
+    const current = value ?? defaultLabel(option);
+    return (
+      <label className="flex flex-col gap-1.5 rounded-brand border border-border bg-surface p-4 text-sm font-semibold">
+        ✏️ {option.name}
+        {option.description && <span className="text-xs font-normal text-muted-foreground">{option.description}</span>}
+        <input
+          className="input font-normal"
+          value={current.text}
+          maxLength={option.maxLength}
+          placeholder={option.placeholder}
+          onChange={(e) => onChange({ ...current, text: sanitizeLabelText(e.target.value, option.maxLength) })}
+        />
+        <span className="text-right text-xs font-normal text-muted-foreground">
+          {current.text.length}/{option.maxLength}
+          {option.price > 0 && ` · +${formatPrice(option.price)}`}
+        </span>
+      </label>
+    );
+  }
+
   // ColorPicker trabaja con "partes": usamos dos partes virtuales (etiqueta y texto)
   const pseudoModel: Model3D = {
     src: "",

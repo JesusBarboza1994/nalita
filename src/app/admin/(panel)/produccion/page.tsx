@@ -47,7 +47,11 @@ export default async function ProductionPage() {
                       ) : (
                         <p className="text-xs text-muted-foreground">Colores originales</p>
                       )}
-                      {g.label && <p className="mt-1 text-xs">🏷️ Etiqueta “<b>{g.label.text}</b>”</p>}
+                      {g.label && (
+                        <p className="mt-1 text-xs">
+                          {g.label.kind === "name" ? "✏️ Nombre" : "🏷️ Etiqueta"} “<b>{g.label.text}</b>”
+                        </p>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-right text-lg font-bold">{g.quantity}</td>
                     <td className="whitespace-nowrap px-4 py-3">

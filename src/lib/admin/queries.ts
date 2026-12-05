@@ -151,7 +151,7 @@ export interface ProductionGroup {
   name: string;
   sku: string;
   colors?: Record<string, string>;
-  label?: { text: string; plateColor: string; textColor: string };
+  label?: { kind?: "name"; text: string; plateColor: string; textColor: string };
   quantity: number;
   orders: { code: string; quantity: number; status: OrderStatus; dispatchBy: Date }[];
   dispatchBy: Date;

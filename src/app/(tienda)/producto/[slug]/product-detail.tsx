@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { ColorPicker, ViewTabs } from "@/components/color-picker";
 import { CartIcon } from "@/components/icons";
-import { LabelEditor, describeLabel } from "@/components/label-editor";
+import { LabelEditor, defaultLabel, describeLabel } from "@/components/label-editor";
 import { LazyModelViewer } from "@/components/model-viewer/lazy";
 import { Price } from "@/components/price";
 import { ProductImage } from "@/components/product-image";
@@ -39,8 +39,9 @@ export function ProductDetail({ product, categories }: { product: Product; categ
   const colors = { ...defaultColors(model), ...chosenColors };
   // Etiqueta con texto (ej. bandeja con etiqueta), si el modelo admite montarla
   const [label, setLabel] = useState<LabelValue | null>(null);
-  const labelOption = model?.labelMount ? product.labelOption : undefined;
-  const activeLabel = labelOption ? label : null;
+  const labelOption = model?.labelMount || model?.nameMount ? product.labelOption : undefined;
+  // El nombre (kind "name") es obligatorio: siempre hay etiqueta, aunque esté vacía
+  const activeLabel = labelOption ? (labelOption.kind === "name" ? (label ?? defaultLabel(labelOption)) : label) : null;
   const labelMissing = !!activeLabel && !activeLabel.text.trim();
   const price = variant.price + (activeLabel && labelOption ? labelOption.price : 0);
   const customizations = [...describeColors(model, colors), ...describeLabel(activeLabel)];
@@ -71,7 +72,9 @@ export function ProductDetail({ product, categories }: { product: Product; categ
   const buyLabel = !variant.available
     ? "Sin stock"
     : labelMissing
-      ? "Escribe el texto de la etiqueta"
+      ? labelOption?.kind === "name"
+        ? "Escribe el nombre"
+        : "Escribe el texto de la etiqueta"
       : added
         ? "¡Agregado! ✓"
         : "Agregar al carrito";
