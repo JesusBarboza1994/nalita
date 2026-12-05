@@ -54,6 +54,9 @@ function productSrcs(p) {
   return srcs;
 }
 
+const previous = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, "utf8")) : { assets: [] };
+const prevByPath = new Map(previous.assets.map((a) => [a.path, a]));
+
 function collect() {
   const items = new Map(); // por ruta local: un archivo pertenece a un solo producto (el primero que lo usa)
   for (const p of products) {
@@ -64,7 +67,10 @@ function collect() {
       if (items.has(path)) continue;
       const file = join(root, path);
       if (!existsSync(file)) {
-        console.warn(`! ${path} no existe (producto ${p.slug})`);
+        // Los archivos ya subidos no se guardan en el repo: se conservan tal cual en el manifest
+        const prev = prevByPath.get(path);
+        if (prev?.secureUrl) items.set(path, { path, remote: prev });
+        else console.warn(`! ${path} no existe y no está en Cloudinary (producto ${p.slug})`);
         continue;
       }
       const ext = extname(src).toLowerCase();
@@ -154,9 +160,6 @@ async function deleteRemote(resourceType, ids) {
 
 /* ---------------- Subida ---------------- */
 
-const previous = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, "utf8")) : { assets: [] };
-const prevByPath = new Map(previous.assets.map((a) => [a.path, a]));
-
 const items = collect();
 const results = [];
 const failures = [];
@@ -166,6 +169,11 @@ let next = 0;
 async function worker() {
   while (next < items.length) {
     const item = items[next++];
+    if (item.remote) {
+      results.push(item.remote);
+      console.log(`= ${item.remote.publicId} (sólo en Cloudinary)`);
+      continue;
+    }
     const prev = prevByPath.get(item.path);
     if (!force && prev?.secureUrl && prev.bytes === item.bytes && prev.publicId === item.publicId) {
       results.push(prev);

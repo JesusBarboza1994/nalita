@@ -49,7 +49,7 @@ En el carrito y en el mensaje de WhatsApp el pack aparece con su contenido detal
 Los productos sueltos que forman parte de un pack muestran "También disponible en packs".
 
 Ejemplo real: `src/lib/data/products-christmas.ts`.
-Las portadas de los packs se generan con `node scripts/compose-pack-images.mjs` (collage de las fotos individuales).
+Las portadas de los packs están en Cloudinary (`nalita3d/navidad/...`).
 
 ## Modelos 3D y colores
 
@@ -101,6 +101,10 @@ categorías y descripción, ordenando por relevancia. Todas las palabras ingresa
 
 Las fotos y los modelos 3D se suben a Cloudinary con `pnpm upload:cloudinary`, ordenados como
 `nalita3d/<categoria>/<producto>/<archivo>`. El script genera `data/cloudinary-manifest.json`.
+
+La web no usa `public/`: lee las URLs de Cloudinary desde MongoDB. Los scripts generan fotos y modelos en
+`public/products` y `public/models` (ignorados por git) sólo para subirlos; después se pueden borrar. Lo que ya
+está en el manifest y no existe en local se conserva tal cual (no se vuelve a subir ni se borra con `--prune`).
 
 ## Modelos 3D y fotos
 
