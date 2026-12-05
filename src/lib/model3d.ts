@@ -1,4 +1,4 @@
-import { filaments, getFilament } from "@/config/filaments";
+import { activeFilaments, getFilament } from "@/config/filaments";
 import type { Model3D, Model3DPart, PartColors } from "@/lib/types";
 
 export function defaultColors(model?: Model3D): PartColors {
@@ -9,12 +9,19 @@ export function editableParts(model?: Model3D) {
   return (model?.parts ?? []).filter((p) => p.editable);
 }
 
+/** Colores que se pueden elegir para una parte (el catálogo ya resolvió los bloqueos en `palette`) */
 export function paletteFor(part: Model3DPart) {
-  return part.palette ? filaments.filter((f) => part.palette!.includes(f.id)) : filaments;
+  const active = activeFilaments();
+  return part.palette ? active.filter((f) => part.palette!.includes(f.id)) : active;
 }
 
 export function filamentHex(id: string) {
   return getFilament(id)?.hex ?? "#cccccc";
+}
+
+/** 1 = opaco; menos de 1 en filamentos translúcidos */
+export function filamentOpacity(id: string) {
+  return getFilament(id)?.opacity ?? 1;
 }
 
 /** Sólo las partes cuyo color cambió respecto al original: [{ label: "Nariz", value: "Dorado" }] */

@@ -12,6 +12,8 @@
 //     fitMm            { "x": largo, "z": ancho } en mm: escala el modelo a esas medidas
 //                      (sirve para generar varios tamaños desde un mismo archivo)
 //     groups           { "idParte": ["nodo1", "nodo2"] } (sólo .glb)
+//     groupTriangles   { "idParte": máximo de triángulos } para repartir el detalle entre partes
+//     assembled        true: arma las piezas de un .3mf en su posición original (kits impresos por separado)
 // - Reduce la cantidad de triángulos (los .3mf de impresión pesan decenas de MB)
 // - Comprime con meshopt y guarda en public/models/<out>
 // - Imprime el bloque `model3d` sugerido para pegar en la data del producto
@@ -20,7 +22,7 @@
 
 import { readFileSync, mkdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { unzipSync, strFromU8 } from "fflate";
+import { applyMatrix, read3mf } from "./lib/3mf.mjs";
 import { MeshoptSimplifier, MeshoptEncoder } from "meshoptimizer";
 import { Document, NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS, EXTMeshoptCompression, KHRMeshQuantization } from "@gltf-transform/extensions";
@@ -36,120 +38,11 @@ const models = JSON.parse(readFileSync(join(srcDir, "models.json"), "utf8")).fil
 await MeshoptSimplifier.ready;
 await MeshoptEncoder.ready;
 
-/* ---------------------------------------------------------------- 3MF ---- */
-
-const attr = (tag, name) => tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1];
-
-/** Matriz 3MF "m00 m01 m02 m10 m11 m12 m20 m21 m22 m30 m31 m32" (convención fila) */
-const parseMatrix = (s) => (s ? s.trim().split(/\s+/).map(Number) : [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]);
-const applyMatrix = (m, x, y, z) => [
-  x * m[0] + y * m[3] + z * m[6] + m[9],
-  x * m[1] + y * m[4] + z * m[7] + m[10],
-  x * m[2] + y * m[5] + z * m[8] + m[11],
-];
-/** a luego b */
-const multiply = (a, b) => {
-  const r = [];
-  for (let row = 0; row < 4; row++) {
-    for (let col = 0; col < 3; col++) {
-      const ar = row < 3 ? [a[row * 3], a[row * 3 + 1], a[row * 3 + 2]] : [a[9], a[10], a[11]];
-      r.push(ar[0] * b[col] + ar[1] * b[3 + col] + ar[2] * b[6 + col] + (row === 3 ? b[9 + col] : 0));
-    }
-  }
-  return r;
-};
-
-/** Devuelve { [objectId]: { mesh?: {positions, indices}, components?: [...] } } de un archivo .model */
-function parseModelFile(xml) {
-  const objects = {};
-  const objectRe = /<object\b([^>]*)>([\s\S]*?)<\/object>/g;
-  for (const [, head, body] of xml.matchAll(objectRe)) {
-    const id = attr(head, "id");
-    if (body.includes("<mesh")) {
-      const verts = [];
-      for (const [, x, y, z] of body.matchAll(/<vertex x="([^"]+)" y="([^"]+)" z="([^"]+)"/g)) verts.push(+x, +y, +z);
-      const tris = [];
-      for (const [, a, b, c] of body.matchAll(/<triangle v1="(\d+)" v2="(\d+)" v3="(\d+)"/g)) tris.push(+a, +b, +c);
-      objects[id] = { mesh: { positions: new Float32Array(verts), indices: new Uint32Array(tris) } };
-    } else {
-      const components = [...body.matchAll(/<component\b([^>]*)\/>/g)].map(([, c]) => ({
-        path: attr(c, "p:path"),
-        objectId: attr(c, "objectid"),
-        transform: parseMatrix(attr(c, "transform")),
-      }));
-      objects[id] = { components };
-    }
-  }
-  return objects;
-}
-
-/** Info de partes (nombre, extrusor) desde Metadata/model_settings.config */
-function parseModelSettings(xml) {
-  const parts = {};
-  const objectExtruder = {};
-  for (const [, head, body] of xml.matchAll(/<object\b([^>]*)>([\s\S]*?)<\/object>/g)) {
-    const objId = attr(head, "id");
-    objectExtruder[objId] = Number(body.match(/<metadata key="extruder" value="(\d+)"\/>/)?.[1] ?? 1);
-    for (const [, phead, pbody] of body.matchAll(/<part\b([^>]*)>([\s\S]*?)<\/part>/g)) {
-      parts[`${objId}:${attr(phead, "id")}`] = {
-        name: pbody.match(/<metadata key="name" value="([^"]*)"\/>/)?.[1],
-        extruder: Number(pbody.match(/<metadata key="extruder" value="(\d+)"\/>/)?.[1] ?? objectExtruder[objId]),
-        subtype: attr(phead, "subtype"),
-      };
-    }
-  }
-  return { parts, objectExtruder };
-}
-
-function read3mf(file) {
-  const zip = unzipSync(readFileSync(file));
-  const text = (p) => (zip[p.replace(/^\//, "")] ? strFromU8(zip[p.replace(/^\//, "")]) : undefined);
-
-  const mainPath = "3D/3dmodel.model";
-  const fileCache = { [mainPath]: parseModelFile(text(mainPath)) };
-  const getFile = (p) => (fileCache[p] ??= parseModelFile(text(p)));
-
-  const settingsXml = text("Metadata/model_settings.config");
-  const settings = settingsXml ? parseModelSettings(settingsXml) : { parts: {}, objectExtruder: {} };
-  let colors = ["#cccccc"];
-  try {
-    colors = JSON.parse(text("Metadata/project_settings.config")).filament_colour ?? colors;
-  } catch {
-    /* sin config de proyecto */
-  }
-
-  const main = text(mainPath);
-  const items = [...main.matchAll(/<item\b([^>]*)\/>/g)].map(([, it]) => ({
-    objectId: attr(it, "objectid"),
-    transform: parseMatrix(attr(it, "transform")),
-  }));
-
-  // Recolecta mallas ya transformadas, con su parte/extrusor
-  const pieces = [];
-  for (const item of items) {
-    const obj = fileCache[mainPath][item.objectId];
-    const entries = obj.mesh
-      ? [{ mesh: obj.mesh, transform: item.transform, key: `${item.objectId}:1` }]
-      : obj.components.map((c) => ({
-          mesh: getFile((c.path ?? `/${mainPath}`).replace(/^\//, ""))[c.objectId].mesh,
-          transform: multiply(c.transform, item.transform),
-          key: `${item.objectId}:${c.objectId}`,
-        }));
-    for (const e of entries) {
-      const part = settings.parts[e.key];
-      if (part && part.subtype && part.subtype !== "normal_part") continue; // modificadores, soportes, etc.
-      const extruder = part?.extruder ?? settings.objectExtruder[item.objectId] ?? 1;
-      pieces.push({ ...e, name: part?.name ?? `parte_${e.key}`, extruder });
-    }
-  }
-  return { pieces, colors };
-}
-
 /* ------------------------------------------------------------- build ---- */
 
 /** Grupos desde un .3mf: uno por extrusor. Posiciones en metros, Y arriba. */
-function groupsFrom3mf(file) {
-  const { pieces, colors } = read3mf(file);
+function groupsFrom3mf(file, { assembled = false } = {}) {
+  const { pieces, colors } = read3mf(file, { assembled });
   const groups = new Map();
   for (const p of pieces) {
     const g = groups.get(p.extruder) ?? { id: `color_${p.extruder}`, names: new Set(), positions: [], indices: [], offset: 0, color: colors[p.extruder - 1] ?? "#cccccc" };
@@ -204,7 +97,7 @@ async function groupsFromGlb(file, groupsConfig) {
 
 for (const model of models) {
   const file = join(srcDir, model.src);
-  const groupList = model.src.endsWith(".3mf") ? groupsFrom3mf(file) : await groupsFromGlb(file, model.groups);
+  const groupList = model.src.endsWith(".3mf") ? groupsFrom3mf(file, { assembled: model.assembled }) : await groupsFromGlb(file, model.groups);
 
   // Rotación (para que el frente mire a +Z, como el resto de los modelos)
   if (model.rotateY) {
@@ -254,7 +147,9 @@ for (const model of models) {
     for (let i = 0; i < positions.length; i++) positions[i] = (positions[i] - center[i % 3]) * fit[i % 3];
     const indices = new Uint32Array(g.indices);
     const tris = indices.length / 3;
-    const target = Math.min(tris, Math.max(1500, Math.round(tris * ratio))) * 3;
+    // groupTriangles: máximo por parte (ej. una base muy detallada no le quita detalle a la pantalla)
+    const own = model.groupTriangles?.[g.id];
+    const target = (own ? Math.min(tris, own) : Math.min(tris, Math.max(1500, Math.round(tris * ratio)))) * 3;
     const [simplified] =
       target < indices.length ? MeshoptSimplifier.simplify(indices, positions, 3, target, 0.01, ["LockBorder"]) : [indices];
 

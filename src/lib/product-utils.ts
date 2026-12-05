@@ -45,5 +45,5 @@ export function discountPercent(price: number, compareAtPrice?: number) {
 }
 
 export function isProductAvailable(product: Product) {
-  return product.variants.length === 0 || product.variants.some((v) => v.available !== false);
+  return product.variants.length === 0 ? product.available !== false : product.variants.some((v) => v.available !== false);
 }

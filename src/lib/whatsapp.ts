@@ -6,11 +6,6 @@ export function whatsappLink(message: string, phone: string = siteConfig.whatsap
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
 
-export function generateOrderCode() {
-  const random = Math.random().toString(36).slice(2, 7).toUpperCase();
-  return `${siteConfig.orderPrefix}-${random}`;
-}
-
 export function buildOrderMessage(orderCode: string, items: CartItem[], customer: CheckoutCustomer) {
   const total = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
   const lines = [

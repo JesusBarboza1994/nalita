@@ -23,7 +23,7 @@ export function resolveBundle(product: Product, catalog: Product[]): ResolvedBun
       name: variant ? `${p.name} – ${variant.name}` : p.name,
       price: fallback?.price ?? p.price,
       image: fallback?.images[0] ?? p.images[0],
-      available: fallback?.available ?? p.published !== false,
+      available: fallback?.available ?? p.available !== false,
       extraPrice: 0,
       slots: 1,
       model3d: (variant ?? fallback)?.model3d ?? p.model3d,

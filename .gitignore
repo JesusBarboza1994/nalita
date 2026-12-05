@@ -43,3 +43,11 @@ next-env.d.ts
 
 # archivos de impresión generados (scripts/build-label-print.mjs)
 /print
+
+# Modelos armados por scripts (se regeneran desde models-src)
+/models-src/generated/
+
+# Fotos y modelos web: se generan acá, se suben a Cloudinary (pnpm upload:cloudinary) y no se guardan en el repo
+/public/products/
+/public/models/
+/public/assets/

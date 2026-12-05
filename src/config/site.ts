@@ -29,6 +29,13 @@ export const siteConfig = {
   /** Prefijo para los códigos de pedido */
   orderPrefix: "N3D",
 
+  /** Días hábiles (0 = domingo … 6 = sábado), para calcular la fecha de despacho */
+  workDays: [1, 2, 3, 4, 5, 6],
+  /** Días hábiles de producción si el producto no define leadTimeDays */
+  defaultLeadTimeDays: 3,
+  /** Días hábiles para despachar un pedido que sale todo del almacén */
+  stockDispatchDays: 1,
+
   social: {
     instagram: "https://instagram.com/nalita3d",
   },

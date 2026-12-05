@@ -49,7 +49,7 @@ En el carrito y en el mensaje de WhatsApp el pack aparece con su contenido detal
 Los productos sueltos que forman parte de un pack muestran "También disponible en packs".
 
 Ejemplo real: `src/lib/data/products-christmas.ts`.
-Las portadas de los packs se generan con `node scripts/compose-pack-images.mjs` (collage de las fotos individuales).
+Las portadas de los packs están en Cloudinary (`nalita3d/navidad/...`).
 
 ## Modelos 3D y colores
 
@@ -71,7 +71,8 @@ del producto o del pack: el cliente elige "Clásica / Con etiqueta", escribe has
 y elige colores de etiqueta y texto. En 3D se ve la bandeja con el frente recortado (cara plana con
 dos agujeros) y la etiqueta insertada con dos cilindros. El recargo es `labelOption.price`.
 
-Los colores disponibles están en `src/config/filaments.ts`. Los colores elegidos viajan en el carrito y en el WhatsApp.
+Los colores disponibles están en `src/config/filaments.ts`. Un filamento con `opacity` (o marcado "Translúcido"
+en el admin) se ve semitransparente en el visor 3D, ej. la pantalla de la lámpara. Los colores elegidos viajan en el carrito y en el WhatsApp.
 Las piezas sin modelo 3D se muestran en la escena como foto.
 
 ## Categorías de temporada
@@ -79,6 +80,13 @@ Las piezas sin modelo 3D se muestran en la escena como foto.
 Una categoría con `season: { fromMonth, toMonth, label }` se ve todo el año, pero en esas fechas
 se resalta en el navbar (va primera, con color `--highlight`), tiene banner en el home y en su página.
 Se calcula con la zona horaria de `siteConfig.timeZone` y se revalida cada hora.
+
+### Nombre personalizado sobre la pieza (esferas de mascota)
+
+Un modelo con `nameMount` (centro, ancho y alto en mm, y la parte cuyo color usa el texto) más una
+`labelOption` con `kind: "name"`: el nombre es obligatorio, se dibuja en relieve sobre la pieza y, si es
+largo, la letra se achica para entrar en el ancho. Las letras originales del .3mf se quitan con
+`pnpm models:esferas` (ver `scripts/build-esferas.mjs`). Estas piezas siempre van a producción.
 
 ## Productos sin publicar
 
@@ -91,13 +99,63 @@ categorías y descripción, ordenando por relevancia. Todas las palabras ingresa
 
 ## Imágenes
 
-Las imágenes actuales son placeholders SVG generados con `node scripts/generate-placeholders.mjs`.
-Reemplázalas por fotos reales en `public/products/<producto>/` y actualiza las rutas en la data.
+Las fotos y los modelos 3D se suben a Cloudinary con `pnpm upload:cloudinary`, ordenados como
+`nalita3d/<categoria>/<producto>/<archivo>`. El script genera `data/cloudinary-manifest.json`.
+
+La web no usa `public/`: lee las URLs de Cloudinary desde MongoDB. Los scripts generan fotos y modelos en
+`public/products` y `public/models` (ignorados por git) sólo para subirlos; después se pueden borrar. Lo que ya
+está en el manifest y no existe en local se conserva tal cual (no se vuelve a subir ni se borra con `--prune`).
+
+## Modelos 3D y fotos
+
+1. Deja el `.3mf` (o `.glb`) en `models-src/` y regístralo en `models-src/models.json`.
+2. `pnpm models:build [nombre]` genera el `.glb` liviano en `public/models/` (una parte coloreable por extrusor).
+   - `.3mf` con piezas separadas en la cama (ej. cuerpo y pantalla de una lámpara): `"assembled": true` las arma
+     en su posición original.
+   - Kits que se imprimen por piezas se arman con un script propio, ej. `pnpm models:monstera`
+     (arma la Monstera en `models-src/generated/`, que luego comprime `pnpm models:build monstera`).
+     Igual: `pnpm models:lampara-ola` (pantalla sobre la base), `pnpm models:esferas` (adornos sin las letras)
+     y `pnpm models:sujetador` (4 enrolladores en su base).
+   - `groupTriangles` en models.json reparte el detalle por parte (ej. base muy pesada y pantalla liviana).
+3. `pnpm photos [nombre]` genera fotos de producto (renders) en `public/products/<slug>/`.
+4. Agrega el producto en `src/lib/data/`, y corre `pnpm upload:cloudinary` y `pnpm db:seed`.
+
+## Base de datos (MongoDB)
+
+- Schema: `src/lib/db/schema.ts` · conexión: `src/lib/db/mongo.ts` (`MONGO_URI`, opcional `MONGO_DB`)
+- `pnpm db:seed` carga categorías, filamentos y productos con las URLs de Cloudinary (`--update` para actualizar contenido sin tocar stock ni bloqueos)
+- `pnpm db:create-admin <email> "<nombre>"` crea el usuario del panel admin
+
+## Pedidos, stock y admin
+
+- El checkout llama a una server action (`src/app/(tienda)/checkout/actions.ts`): recalcula precios en el
+  servidor, valida colores y bloqueos, decide qué sale del almacén y qué se produce, reserva stock y guarda el
+  pedido en una transacción. Después abre WhatsApp con el código del pedido.
+- Siempre se puede vender. Sólo se bloquea desde el admin: producto, variante, filamento global o color de un producto.
+- Stock por variante en sus colores originales y, además, por combinación de colores (`variants[].colorStock`).
+  Un pedido en colores originales sale del stock original; uno con otros colores sale del stock de esa combinación
+  exacta si hay. Lo que falta, y todo lo que lleva etiqueta, va a producción. Los packs se evalúan pieza por pieza.
+- `/admin` (login con usuario de `users`):
+  - **Pedidos**: cola ordenada por fecha límite de despacho y cambio de estado
+    (pendiente → confirmado → en producción → listo → despachado → entregado). Despachar descuenta el stock
+    reservado; cancelar lo libera.
+    En el detalle se puede cambiar el precio de cada ítem (descuentos): se recalcula el total, se guarda el
+    precio original y queda anotado en el historial.
+  - **Producción**: piezas por imprimir agrupadas por pieza y colores.
+  - **Inventario**: almacén, reservado, disponible y a producir por variante; ingresos y conteos.
+    "+ Stock en otro color" registra piezas ya impresas en otra combinación (quedan como filas debajo de la variante).
+    Al ingresar stock, se asigna solo a los pedidos que esperan esa pieza (pendiente, confirmado o en producción,
+    el que vence primero): pasa de "a producir" a "del almacén" y queda reservado. Las piezas con etiqueta no se asignan.
+    "Asignar stock libre a pedidos" hace lo mismo con todo el stock (ej. tras cambiar un color por defecto).
+  - **Productos**: publicar/bloquear productos y variantes, bloquear colores por producto.
+  - **Filamentos**: alta, edición y activación de colores.
+- Variables necesarias en el deploy: `MONGO_URI`, `MONGO_DB`, `SESSION_SECRET`, `CLOUDINARY_CLOUD_NAME` (o `CLOUD_NAME`)
+  además de las `NEXT_PUBLIC_*`. El build lee MongoDB, así que `MONGO_URI` tiene que estar disponible al compilar.
 
 ## Rutas
 
 - `/` inicio · `/productos?q=&categoria=&orden=` catálogo con búsqueda y filtros
-- `/categoria/[slug]` · `/producto/[slug]` · `/carrito` · `/checkout`
+- `/categoria/[slug]` · `/producto/[slug]` · `/carrito` · `/checkout` · `/admin`
 
 ## Archivos de impresión: bandeja con etiqueta
 

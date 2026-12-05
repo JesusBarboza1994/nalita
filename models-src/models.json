@@ -245,5 +245,114 @@
         "rosado"
       ]
     }
+  },
+  {
+    "src": "generated/monstera_armada.glb",
+    "out": "monstera.glb",
+    "targetTriangles": 120000,
+    "groups": {
+      "maceta": [
+        "maceta"
+      ],
+      "tierra": [
+        "tierra"
+      ],
+      "tallos": [
+        "tallos"
+      ],
+      "hojas_oscuras": [
+        "hojas_oscuras"
+      ],
+      "hojas_claras": [
+        "hojas_claras"
+      ],
+      "venas": [
+        "venas"
+      ]
+    }
+  },
+  {
+    "src": "capibara.3mf",
+    "out": "capibara.glb",
+    "targetTriangles": 160000
+  },
+  {
+    "src": "lampara pequeña.3mf",
+    "out": "lampara-pequena.glb",
+    "targetTriangles": 60000,
+    "assembled": true
+  },
+  {
+    "src": "generated/esfera-gato.glb",
+    "out": "esfera-gato.glb",
+    "targetTriangles": 40000,
+    "groups": {
+      "color_1": [
+        "color_1"
+      ],
+      "color_2": [
+        "color_2"
+      ]
+    }
+  },
+  {
+    "src": "generated/esfera-huella.glb",
+    "out": "esfera-huella.glb",
+    "targetTriangles": 40000,
+    "groups": {
+      "color_1": [
+        "color_1"
+      ],
+      "color_2": [
+        "color_2"
+      ]
+    }
+  },
+  {
+    "src": "generated/lampara_ola_armada.glb",
+    "out": "lampara-ola.glb",
+    "targetTriangles": 120000,
+    "groups": {
+      "base": [
+        "base"
+      ],
+      "pantalla": [
+        "pantalla"
+      ]
+    },
+    "groupTriangles": {
+      "base": 60000,
+      "pantalla": 40000
+    }
+  },
+  {
+    "src": "generated/sujetador_armado.glb",
+    "out": "sujetador-cables.glb",
+    "targetTriangles": 130000,
+    "rotateY": 90,
+    "groups": {
+      "base": [
+        "base"
+      ],
+      "sujetador_1": [
+        "sujetador_1"
+      ],
+      "sujetador_2": [
+        "sujetador_2"
+      ],
+      "sujetador_3": [
+        "sujetador_3"
+      ],
+      "sujetador_4": [
+        "sujetador_4"
+      ]
+    },
+    "groupTriangles": {
+      "base": 8000,
+      "sujetador_1": 30000,
+      "sujetador_2": 30000,
+      "sujetador_3": 30000,
+      "sujetador_4": 30000
+    }
   }
 ]
