@@ -1,6 +1,6 @@
 {
   "cloudName": "dsa9ilhxg",
-  "generatedAt": "2026-12-05T00:25:55.834Z",
+  "generatedAt": "2026-12-05T00:32:20.635Z",
   "assets": [
     {
       "path": "public/products/monstera-posavasos/monstera-frente.webp",
@@ -687,6 +687,46 @@
       "width": 800,
       "height": 800,
       "version": 1796417450
+    },
+    {
+      "path": "public/products/sujetador-cables/sujetador-cables.webp",
+      "productSlug": "sujetador-cables",
+      "category": "organizadores",
+      "kind": "image",
+      "resourceType": "image",
+      "publicId": "nalita3d/organizadores/sujetador-cables/sujetador-cables",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796430741/nalita3d/organizadores/sujetador-cables/sujetador-cables.webp",
+      "format": "webp",
+      "bytes": 31746,
+      "width": 1000,
+      "height": 1000,
+      "version": 1796430741
+    },
+    {
+      "path": "public/products/sujetador-cables/sujetador-cables-frente.webp",
+      "productSlug": "sujetador-cables",
+      "category": "organizadores",
+      "kind": "image",
+      "resourceType": "image",
+      "publicId": "nalita3d/organizadores/sujetador-cables/sujetador-cables-frente",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796430741/nalita3d/organizadores/sujetador-cables/sujetador-cables-frente.webp",
+      "format": "webp",
+      "bytes": 26776,
+      "width": 1000,
+      "height": 1000,
+      "version": 1796430741
+    },
+    {
+      "path": "public/models/sujetador-cables.glb",
+      "productSlug": "sujetador-cables",
+      "category": "organizadores",
+      "kind": "model",
+      "resourceType": "raw",
+      "publicId": "nalita3d/organizadores/sujetador-cables/sujetador-cables.glb",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/raw/upload/v1796430741/nalita3d/organizadores/sujetador-cables/sujetador-cables.glb",
+      "format": "glb",
+      "bytes": 448456,
+      "version": 1796430741
     }
   ],
   "failures": []

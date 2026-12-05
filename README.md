@@ -110,7 +110,8 @@ Las fotos y los modelos 3D se suben a Cloudinary con `pnpm upload:cloudinary`, o
      en su posición original.
    - Kits que se imprimen por piezas se arman con un script propio, ej. `pnpm models:monstera`
      (arma la Monstera en `models-src/generated/`, que luego comprime `pnpm models:build monstera`).
-     Igual: `pnpm models:lampara-ola` (pantalla sobre la base) y `pnpm models:esferas` (adornos sin las letras).
+     Igual: `pnpm models:lampara-ola` (pantalla sobre la base), `pnpm models:esferas` (adornos sin las letras)
+     y `pnpm models:sujetador` (4 enrolladores en su base).
    - `groupTriangles` en models.json reparte el detalle por parte (ej. base muy pesada y pantalla liviana).
 3. `pnpm photos [nombre]` genera fotos de producto (renders) en `public/products/<slug>/`.
 4. Agrega el producto en `src/lib/data/`, y corre `pnpm upload:cloudinary` y `pnpm db:seed`.

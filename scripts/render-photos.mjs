@@ -19,6 +19,8 @@ const HEX = {
   "beige-claro": "#F1D9C4",
   "marron-madera": "#B5865B",
   rojo: "#C12E1F",
+  negro: "#1A1A1A",
+  naranja: "#FF6A13",
   "rosado-pastel": "#F4B8CB",
   translucido: "#F4EFE6",
   terracota: "#D9937A",
@@ -201,6 +203,16 @@ const jobs = [
       const slug = "lampara-ola";
       await shot([base, { ...pantalla, opacity: 0.55 }], out(slug, `${slug}.webp`), { azimuth: 20, elevation: 12 });
       await shot([base, { ...pantalla, color: [255, 214, 150], opacity: 0.85, glow: 0.85 }], out(slug, `${slug}-encendida.webp`), { azimuth: 20, elevation: 12 });
+    },
+  },
+  {
+    name: "sujetador",
+    async run() {
+      const colors = { base: "blanco", sujetador_1: "blanco", sujetador_2: "negro", sujetador_3: "rojo", sujetador_4: "naranja" };
+      const meshes = await loadGlb(join(root, "models-src/generated/sujetador_armado.glb"), colors);
+      const slug = "sujetador-cables";
+      await shot(meshes, out(slug, `${slug}.webp`), { azimuth: 55, elevation: 22 });
+      await shot(meshes, out(slug, `${slug}-frente.webp`), { azimuth: 90, elevation: 8 });
     },
   },
 ];

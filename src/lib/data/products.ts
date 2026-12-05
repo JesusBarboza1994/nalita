@@ -96,6 +96,18 @@ const waveLampModel: Model3D = {
   ],
 };
 
+/* ---- Sujetador de cables x4 (models-src/sujetador de cables.3mf → scripts/build-sujetador.mjs) ---- */
+const cableHolderModel: Model3D = {
+  src: "/models/sujetador-cables.glb",
+  parts: [
+    { id: "base", label: "Base", defaultColor: "blanco", editable: true },
+    { id: "sujetador_1", label: "Sujetador 1", defaultColor: "blanco", editable: true },
+    { id: "sujetador_2", label: "Sujetador 2", defaultColor: "negro", editable: true },
+    { id: "sujetador_3", label: "Sujetador 3", defaultColor: "rojo", editable: true },
+    { id: "sujetador_4", label: "Sujetador 4", defaultColor: "naranja", editable: true },
+  ],
+};
+
 /**
  * Data mock — reemplazar por consulta a base de datos más adelante.
  *
@@ -287,6 +299,33 @@ const generalProducts: Product[] = [
     specs: [
       { label: "Material", value: "PLA" },
       { label: "Medidas", value: "Aprox. 16 × 15 × 20,5 cm" },
+    ],
+    isNew: true,
+    leadTimeDays: 4,
+    published: true,
+    createdAt: "2026-12-05",
+  },
+  {
+    id: "p-sujetador-cables",
+    slug: "sujetador-cables",
+    name: "Sujetador de Cables (pack x4)",
+    shortDescription: "4 enrolladores de cable con su base: cargadores y audífonos ordenados y sin enredos.",
+    description:
+      "Pack de 4 enrolladores de cable con su base organizadora. Enrolla el cable del cargador, los audífonos o el USB dentro de cada sujetador, ciérralo con su tapa y guárdalo parado en la base. Elige el color de la base y de cada sujetador.",
+    categorySlugs: ["organizadores"],
+    price: 50,
+    images: [
+      { src: "/products/sujetador-cables/sujetador-cables.webp", alt: "Sujetador de cables pack x4 con base" },
+      { src: "/products/sujetador-cables/sujetador-cables-frente.webp", alt: "Sujetadores de cables en su base, vista lateral" },
+    ],
+    model3d: cableHolderModel,
+    options: [],
+    variants: [],
+    keywords: ["sujetador", "enrollador", "organizador", "cables", "cargador", "audifonos", "usb", "escritorio", "pack", "regalo"],
+    specs: [
+      { label: "Incluye", value: "Base y 4 sujetadores con tapa" },
+      { label: "Material", value: "PLA" },
+      { label: "Medidas", value: "Sujetador Ø7,7 × 3,2 cm · base 15 × 8 cm" },
     ],
     isNew: true,
     leadTimeDays: 4,
