@@ -219,7 +219,7 @@ const generalProducts: Product[] = [
     description:
       "Una esfera navideña plana con forma de cabeza de gato, bigotes y copos de nieve, con el nombre de tu mascota en relieve. Trae su argolla para colgarla en el árbol. Escribe el nombre y elige los colores.",
     categorySlugs: ["navidad"],
-    price: 20,
+    price: 11,
     images: [
       { src: "/products/esfera-mascota-gato/esfera-mascota-gato.webp", alt: "Esfera navideña cabeza de gato con nombre" },
       { src: "/products/esfera-mascota-gato/esfera-mascota-gato-lado.webp", alt: "Esfera navideña cabeza de gato con nombre, vista de costado" },
@@ -236,8 +236,7 @@ const generalProducts: Product[] = [
     customizable: true,
     isNew: true,
     leadTimeDays: 3,
-    // Borrador hasta confirmar el precio
-    published: false,
+    published: true,
     createdAt: "2026-12-05",
   },
   {
@@ -248,7 +247,7 @@ const generalProducts: Product[] = [
     description:
       "Una esfera navideña plana con forma de huella, con copos de nieve y el nombre de tu mascota en relieve. Trae su argolla para colgarla en el árbol. Escribe el nombre y elige los colores.",
     categorySlugs: ["navidad"],
-    price: 20,
+    price: 11,
     images: [
       { src: "/products/esfera-mascota-perro/esfera-mascota-perro.webp", alt: "Esfera navideña huella con nombre" },
       { src: "/products/esfera-mascota-perro/esfera-mascota-perro-lado.webp", alt: "Esfera navideña huella con nombre, vista de costado" },
@@ -265,8 +264,7 @@ const generalProducts: Product[] = [
     customizable: true,
     isNew: true,
     leadTimeDays: 3,
-    // Borrador hasta confirmar el precio
-    published: false,
+    published: true,
     createdAt: "2026-12-05",
   },
   {
@@ -292,8 +290,7 @@ const generalProducts: Product[] = [
     ],
     isNew: true,
     leadTimeDays: 4,
-    // Borrador hasta confirmar el precio
-    published: false,
+    published: true,
     createdAt: "2026-12-05",
   },
 ];
