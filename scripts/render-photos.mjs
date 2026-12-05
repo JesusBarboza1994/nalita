@@ -19,15 +19,12 @@ const HEX = {
   "beige-claro": "#F1D9C4",
   "marron-madera": "#B5865B",
   rojo: "#C12E1F",
-  negro: "#1A1A1A",
+  negro: "#2B2B2B", // un poco más claro que el filamento para que se vea el relieve
   naranja: "#FF6A13",
   "rosado-pastel": "#F4B8CB",
-  translucido: "#F4EFE6",
-  terracota: "#D9937A",
+  "amarillo-suave": "#F5DBAB",
   "marron-oscuro": "#6F5034",
   "verde-oscuro": "#2E5E3E",
-  "verde-oliva": "#68724D",
-  "verde-salvia": "#A3AF8F",
   blanco: "#F5F2EA",
 };
 const rgb = (hex) => [1, 3, 5].map((o) => parseInt(hex.slice(o, o + 2), 16));
@@ -112,7 +109,7 @@ const jobs = [
   {
     name: "monstera",
     async run() {
-      const colors = { maceta: "terracota", tierra: "marron-oscuro", tallos: "verde-oscuro", hojas_oscuras: "verde-oliva", hojas_claras: "verde-salvia", venas: "blanco" };
+      const colors = { maceta: "marron-madera", tierra: "marron-oscuro", tallos: "verde-oscuro", hojas_oscuras: "verde-oscuro", hojas_claras: "verde-oscuro", venas: "blanco" };
       const meshes = await loadGlb(join(root, "models-src/generated/monstera_armada.glb"), colors);
       await shot(meshes, out("monstera-posavasos", "monstera-frente.webp"), { azimuth: 0, elevation: 10 });
       await shot(meshes, out("monstera-posavasos", "monstera-lado.webp"), { azimuth: 40, elevation: 22 });
@@ -166,7 +163,7 @@ const jobs = [
     async run() {
       const parts = load3mfParts(join(root, "models-src/lampara pequeña.3mf"));
       const cuerpo = { ...parts.get(1), color: rgb(HEX["rosado-pastel"]) };
-      const pantalla = { ...parts.get(2), color: rgb(HEX.translucido), opacity: 0.55 };
+      const pantalla = { ...parts.get(2), color: rgb(HEX["amarillo-suave"]), opacity: 0.55 };
       await shot([cuerpo, pantalla], out("lampara-pequena", "lampara-pequena.webp"), { azimuth: 20, elevation: 14 });
       await shot([cuerpo, { ...pantalla, color: [255, 214, 150], opacity: 0.8, glow: 0.85 }], out("lampara-pequena", "lampara-pequena-encendida.webp"), {
         azimuth: 20,
@@ -198,7 +195,7 @@ const jobs = [
   {
     name: "lampara-ola",
     async run() {
-      const meshes = await loadGlb(join(root, "models-src/generated/lampara_ola_armada.glb"), { base: "blanco", pantalla: "translucido" });
+      const meshes = await loadGlb(join(root, "models-src/generated/lampara_ola_armada.glb"), { base: "blanco", pantalla: "amarillo-suave" });
       const [base, pantalla] = meshes;
       const slug = "lampara-ola";
       await shot([base, { ...pantalla, opacity: 0.55 }], out(slug, `${slug}.webp`), { azimuth: 20, elevation: 12 });
@@ -213,6 +210,23 @@ const jobs = [
       const slug = "sujetador-cables";
       await shot(meshes, out(slug, `${slug}.webp`), { azimuth: 55, elevation: 22 });
       await shot(meshes, out(slug, `${slug}-frente.webp`), { azimuth: 90, elevation: 8 });
+    },
+  },
+  {
+    // Gato flexi: 3 modelos (nodos del .glb por color original), vista en ángulo y desde arriba
+    name: "gato",
+    async run() {
+      const pink = [246, 238, 243];
+      const models = [
+        ["rayado", "gato_flexi.glb", { negro: "negro", blanco: "blanco", rosado: "rosado-pastel" }],
+        ["medias", "gato_flexi_2.glb", { gris: "negro", blanco: "blanco", rosado: "rosado-pastel" }],
+        ["liso", "gato_flexi_3.glb", { gris: "negro", blanco: "blanco", rosado: "rosado-pastel" }],
+      ];
+      for (const [id, file, colors] of models) {
+        const meshes = await loadGlb(join(root, "models-src", file), colors);
+        await shot(meshes, out("gato-flexi", `${id}-iso.webp`), { azimuth: 215, elevation: 30, background: pink });
+        await shot(meshes, out("gato-flexi", `${id}-top.webp`), { azimuth: 0, elevation: 89, background: pink });
+      }
     },
   },
 ];

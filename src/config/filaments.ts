@@ -33,16 +33,12 @@ export const seedFilaments: Filament[] = [
   { id: "beige-claro", name: "Beige claro", hex: "#F1D9C4" },
   { id: "marron-madera", name: "Marrón madera", hex: "#B5865B" },
   { id: "marron-oscuro", name: "Marrón oscuro", hex: "#6F5034" },
-  { id: "gris", name: "Gris", hex: "#5E6673" },
   { id: "rojo", name: "Rojo", hex: "#C12E1F" },
   { id: "naranja", name: "Naranja", hex: "#FF6A13" },
   { id: "dorado", name: "Dorado", hex: "#E4BD68" },
   { id: "rosado-pastel", name: "Rosado pastel", hex: "#F4B8CB" },
   { id: "verde-oscuro", name: "Verde oscuro", hex: "#2E5E3E" },
-  { id: "verde-oliva", name: "Verde oliva", hex: "#68724D" },
-  { id: "verde-salvia", name: "Verde salvia", hex: "#A3AF8F" },
-  { id: "terracota", name: "Terracota", hex: "#D9937A" },
-  { id: "translucido", name: "Translúcido", hex: "#F4EFE6", opacity: TRANSLUCENT_OPACITY },
+  { id: "amarillo-suave", name: "Amarillo suave", hex: "#F5DBAB", opacity: TRANSLUCENT_OPACITY },
 ];
 
 /** Lista vigente (live binding: se reemplaza con setFilaments) */

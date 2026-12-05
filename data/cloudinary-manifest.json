@@ -1,6 +1,6 @@
 {
   "cloudName": "dsa9ilhxg",
-  "generatedAt": "2026-12-05T00:34:11.012Z",
+  "generatedAt": "2026-12-05T00:38:29.713Z",
   "assets": [
     {
       "path": "public/products/monstera-posavasos/monstera-frente.webp",
@@ -9,12 +9,12 @@
       "kind": "image",
       "resourceType": "image",
       "publicId": "nalita3d/decoracion/monstera-posavasos/monstera-frente",
-      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796425797/nalita3d/decoracion/monstera-posavasos/monstera-frente.webp",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796431109/nalita3d/decoracion/monstera-posavasos/monstera-frente.webp",
       "format": "webp",
-      "bytes": 46812,
+      "bytes": 52564,
       "width": 1000,
       "height": 1000,
-      "version": 1796425797
+      "version": 1796431109
     },
     {
       "path": "public/products/monstera-posavasos/monstera-lado.webp",
@@ -23,12 +23,12 @@
       "kind": "image",
       "resourceType": "image",
       "publicId": "nalita3d/decoracion/monstera-posavasos/monstera-lado",
-      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796425797/nalita3d/decoracion/monstera-posavasos/monstera-lado.webp",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796431109/nalita3d/decoracion/monstera-posavasos/monstera-lado.webp",
       "format": "webp",
-      "bytes": 46166,
+      "bytes": 53488,
       "width": 1000,
       "height": 1000,
-      "version": 1796425797
+      "version": 1796431109
     },
     {
       "path": "public/models/monstera.glb",
@@ -139,12 +139,12 @@
       "kind": "image",
       "resourceType": "image",
       "publicId": "nalita3d/figuras/gato-flexi/liso-iso",
-      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796417447/nalita3d/figuras/gato-flexi/liso-iso.webp",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796431107/nalita3d/figuras/gato-flexi/liso-iso.webp",
       "format": "webp",
-      "bytes": 24784,
+      "bytes": 12724,
       "width": 1000,
       "height": 1000,
-      "version": 1796417447
+      "version": 1796431107
     },
     {
       "path": "public/products/gato-flexi/liso-top.webp",
@@ -153,12 +153,12 @@
       "kind": "image",
       "resourceType": "image",
       "publicId": "nalita3d/figuras/gato-flexi/liso-top",
-      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796417449/nalita3d/figuras/gato-flexi/liso-top.webp",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796431109/nalita3d/figuras/gato-flexi/liso-top.webp",
       "format": "webp",
-      "bytes": 37420,
+      "bytes": 22830,
       "width": 1000,
       "height": 1000,
-      "version": 1796417449
+      "version": 1796431109
     },
     {
       "path": "public/products/gato-flexi/medias-iso.webp",
@@ -167,12 +167,12 @@
       "kind": "image",
       "resourceType": "image",
       "publicId": "nalita3d/figuras/gato-flexi/medias-iso",
-      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796417447/nalita3d/figuras/gato-flexi/medias-iso.webp",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796431107/nalita3d/figuras/gato-flexi/medias-iso.webp",
       "format": "webp",
-      "bytes": 24986,
+      "bytes": 14400,
       "width": 1000,
       "height": 1000,
-      "version": 1796417447
+      "version": 1796431107
     },
     {
       "path": "public/products/gato-flexi/medias-top.webp",
@@ -181,12 +181,12 @@
       "kind": "image",
       "resourceType": "image",
       "publicId": "nalita3d/figuras/gato-flexi/medias-top",
-      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796417448/nalita3d/figuras/gato-flexi/medias-top.webp",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796431108/nalita3d/figuras/gato-flexi/medias-top.webp",
       "format": "webp",
-      "bytes": 37078,
+      "bytes": 23932,
       "width": 1000,
       "height": 1000,
-      "version": 1796417448
+      "version": 1796431108
     },
     {
       "path": "public/products/gato-flexi/rayado-iso.webp",
@@ -195,12 +195,12 @@
       "kind": "image",
       "resourceType": "image",
       "publicId": "nalita3d/figuras/gato-flexi/rayado-iso",
-      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796417447/nalita3d/figuras/gato-flexi/rayado-iso.webp",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796431107/nalita3d/figuras/gato-flexi/rayado-iso.webp",
       "format": "webp",
-      "bytes": 29342,
+      "bytes": 19984,
       "width": 1000,
       "height": 1000,
-      "version": 1796417447
+      "version": 1796431107
     },
     {
       "path": "public/products/gato-flexi/rayado-top.webp",
@@ -209,12 +209,12 @@
       "kind": "image",
       "resourceType": "image",
       "publicId": "nalita3d/figuras/gato-flexi/rayado-top",
-      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796417448/nalita3d/figuras/gato-flexi/rayado-top.webp",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796431108/nalita3d/figuras/gato-flexi/rayado-top.webp",
       "format": "webp",
-      "bytes": 44838,
+      "bytes": 31258,
       "width": 1000,
       "height": 1000,
-      "version": 1796417448
+      "version": 1796431108
     },
     {
       "path": "public/products/lampara-ola/lampara-ola.webp",
@@ -223,12 +223,12 @@
       "kind": "image",
       "resourceType": "image",
       "publicId": "nalita3d/lamparas/lampara-ola/lampara-ola",
-      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796429793/nalita3d/lamparas/lampara-ola/lampara-ola.webp",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796431110/nalita3d/lamparas/lampara-ola/lampara-ola.webp",
       "format": "webp",
-      "bytes": 15546,
+      "bytes": 17500,
       "width": 1000,
       "height": 1000,
-      "version": 1796429793
+      "version": 1796431110
     },
     {
       "path": "public/products/lampara-ola/lampara-ola-encendida.webp",
@@ -263,12 +263,12 @@
       "kind": "image",
       "resourceType": "image",
       "publicId": "nalita3d/lamparas/lampara-pequena/lampara-pequena",
-      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796426261/nalita3d/lamparas/lampara-pequena/lampara-pequena.webp",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796431109/nalita3d/lamparas/lampara-pequena/lampara-pequena.webp",
       "format": "webp",
-      "bytes": 9684,
+      "bytes": 10576,
       "width": 1000,
       "height": 1000,
-      "version": 1796426261
+      "version": 1796431109
     },
     {
       "path": "public/products/lampara-pequena/lampara-pequena-encendida.webp",

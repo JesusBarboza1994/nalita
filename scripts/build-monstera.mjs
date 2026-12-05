@@ -125,7 +125,7 @@ function emit(groupId, color, mesh, transform) {
 // Maceta con la base en z = 0
 const potMinZ = Math.min(...pot.points.map((p) => p[2]));
 const potTop = Math.max(...pot.points.map((p) => p[2])) - potMinZ;
-emit("maceta", "#D9937A", pot, (p) => [p[0], p[1], p[2] - potMinZ]);
+emit("maceta", "#B5865B", pot, (p) => [p[0], p[1], p[2] - potMinZ]);
 
 // Tapa (tierra): el ala ancha apoya sobre el borde de la maceta
 const flangeBottom = Math.min(...plug.points.filter((p) => Math.hypot(p[0], p[1]) > 28).map((p) => p[2]));
@@ -177,7 +177,7 @@ for (const s of STEMS) {
     const rl = basisMap(El, Fl);
     const placeLeaf = (p) => add(faceW, rl(sub(p, LEAF_ANCHOR)));
     const dark = DARK_LEAVES.has(leafIndex++);
-    emit(dark ? "hojas_oscuras" : "hojas_claras", dark ? "#68724D" : "#A3AF8F", leaf, placeLeaf);
+    emit(dark ? "hojas_oscuras" : "hojas_claras", "#2E5E3E", leaf, placeLeaf);
     emit("venas", "#FFFFFF", veins, placeLeaf);
   }
 }

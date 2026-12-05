@@ -17,7 +17,7 @@ const catStripedModel: Model3D = {
 const catSocksModel: Model3D = {
   src: "/models/gato-medias.glb",
   parts: [
-    { id: "cuerpo", label: "Cuerpo", defaultColor: "gris", editable: true },
+    { id: "cuerpo", label: "Cuerpo", defaultColor: "negro", editable: true },
     { id: "medias", label: "Patitas y punta de la cola", defaultColor: "blanco", editable: true },
     catPink,
   ],
@@ -25,7 +25,7 @@ const catSocksModel: Model3D = {
 const catPlainModel: Model3D = {
   src: "/models/gato-liso.glb",
   parts: [
-    { id: "cuerpo", label: "Cuerpo", defaultColor: "gris", editable: true },
+    { id: "cuerpo", label: "Cuerpo", defaultColor: "negro", editable: true },
     catPink,
     { id: "detalles", label: "Detalles internos", defaultColor: "blanco" },
   ],
@@ -36,11 +36,11 @@ const catPlainModel: Model3D = {
 const monsteraModel: Model3D = {
   src: "/models/monstera.glb",
   parts: [
-    { id: "hojas_oscuras", label: "Hojas (tono 1)", defaultColor: "verde-oliva", editable: true },
-    { id: "hojas_claras", label: "Hojas (tono 2)", defaultColor: "verde-salvia", editable: true },
+    { id: "hojas_oscuras", label: "Hojas (tono 1)", defaultColor: "verde-oscuro", editable: true },
+    { id: "hojas_claras", label: "Hojas (tono 2)", defaultColor: "verde-oscuro", editable: true },
     { id: "venas", label: "Venas", defaultColor: "blanco", editable: true },
     { id: "tallos", label: "Tallos", defaultColor: "verde-oscuro", editable: true },
-    { id: "maceta", label: "Maceta", defaultColor: "terracota", editable: true },
+    { id: "maceta", label: "Maceta", defaultColor: "marron-madera", editable: true },
     { id: "tierra", label: "Tierra", defaultColor: "marron-oscuro", editable: true },
   ],
 };
@@ -56,7 +56,7 @@ const smallLampModel: Model3D = {
   src: "/models/lampara-pequena.glb",
   parts: [
     { id: "color_1", label: "Cuerpo", defaultColor: "rosado-pastel", editable: true },
-    { id: "color_2", label: "Pantalla", defaultColor: "translucido", editable: true },
+    { id: "color_2", label: "Pantalla", defaultColor: "amarillo-suave", editable: true },
   ],
 };
 
@@ -92,7 +92,7 @@ const waveLampModel: Model3D = {
   src: "/models/lampara-ola.glb",
   parts: [
     { id: "base", label: "Base", defaultColor: "blanco", editable: true },
-    { id: "pantalla", label: "Pantalla", defaultColor: "translucido", editable: true },
+    { id: "pantalla", label: "Pantalla", defaultColor: "amarillo-suave", editable: true },
   ],
 };
 
@@ -125,12 +125,12 @@ const generalProducts: Product[] = [
       "Gato flexible impreso en una sola pieza (print-in-place): el cuerpo, las patitas y la cola se mueven sin armar nada. Es un fidget relajante y un adorno tierno para el escritorio. Elige el modelo y personaliza los colores en la vista 3D.",
     categorySlugs: ["figuras"],
     price: 42,
-    images: [catPhoto("rayado-iso", "Gato flexi rayado"), catPhoto("medias-iso", "Gato flexi gris con patitas blancas"), catPhoto("liso-iso", "Gato flexi gris liso")],
+    images: [catPhoto("rayado-iso", "Gato flexi rayado"), catPhoto("medias-iso", "Gato flexi negro con patitas blancas"), catPhoto("liso-iso", "Gato flexi negro liso")],
     options: [{ name: "Modelo", values: ["Rayado", "Con patitas blancas", "Liso"] }],
     variants: [
       { id: "v-gf-rayado", sku: "GF-RAY", name: "Rayado", options: { Modelo: "Rayado" }, price: 45, images: [catPhoto("rayado-iso", "Gato flexi rayado"), catPhoto("rayado-top", "Gato flexi rayado visto desde arriba")], model3d: catStripedModel, keywords: ["rayas", "rayado", "atigrado", "negro"] },
-      { id: "v-gf-medias", sku: "GF-MED", name: "Con patitas blancas", options: { Modelo: "Con patitas blancas" }, images: [catPhoto("medias-iso", "Gato flexi gris con patitas blancas"), catPhoto("medias-top", "Gato flexi gris con patitas blancas visto desde arriba")], model3d: catSocksModel, keywords: ["gris", "medias", "patitas blancas"] },
-      { id: "v-gf-liso", sku: "GF-LIS", name: "Liso", options: { Modelo: "Liso" }, images: [catPhoto("liso-iso", "Gato flexi gris liso"), catPhoto("liso-top", "Gato flexi gris liso visto desde arriba")], model3d: catPlainModel, keywords: ["liso", "gris", "un color"] },
+      { id: "v-gf-medias", sku: "GF-MED", name: "Con patitas blancas", options: { Modelo: "Con patitas blancas" }, images: [catPhoto("medias-iso", "Gato flexi negro con patitas blancas"), catPhoto("medias-top", "Gato flexi negro con patitas blancas visto desde arriba")], model3d: catSocksModel, keywords: ["negro", "medias", "patitas blancas"] },
+      { id: "v-gf-liso", sku: "GF-LIS", name: "Liso", options: { Modelo: "Liso" }, images: [catPhoto("liso-iso", "Gato flexi negro liso"), catPhoto("liso-top", "Gato flexi negro liso visto desde arriba")], model3d: catPlainModel, keywords: ["liso", "negro", "un color"] },
     ],
     keywords: ["gato", "gatito", "michi", "flexi", "flexible", "articulado", "fidget", "mascota", "juguete", "regalo"],
     specs: [
@@ -153,7 +153,7 @@ const generalProducts: Product[] = [
     categorySlugs: ["decoracion"],
     price: 70,
     images: [
-      { src: "/products/monstera-posavasos/monstera-frente.webp", alt: "Macetera posavasos con 8 hojas en maceta terracota" },
+      { src: "/products/monstera-posavasos/monstera-frente.webp", alt: "Macetera posavasos con 8 hojas en maceta marrón madera" },
       { src: "/products/monstera-posavasos/monstera-lado.webp", alt: "Macetera posavasos vista de costado" },
     ],
     model3d: monsteraModel,
