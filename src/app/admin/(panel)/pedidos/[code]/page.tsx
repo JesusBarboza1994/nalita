@@ -9,6 +9,7 @@ import { setOrderPaid } from "../../../actions";
 import { Card, ColorList, fmtDate, fmtDateTime, PageTitle, relativeDay, StatusBadge, type FilamentLookup } from "../../../_components/ui";
 import { QuickStatus } from "../../quick-status";
 import { ItemPrice } from "./item-price";
+import { ForceStock, OrderDate } from "./line-controls";
 
 export default async function OrderPage({ params }: PageProps<"/admin/pedidos/[code]">) {
   await requireAdmin();
@@ -17,6 +18,9 @@ export default async function OrderPage({ params }: PageProps<"/admin/pedidos/[c
   if (!order) notFound();
   const filaments: FilamentLookup = Object.fromEntries(filamentDocs.map((f) => [f._id, { name: f.name, hex: f.hex }]));
   const due = relativeDay(order.dispatchBy);
+  const active = ["pendiente", "confirmado", "en_produccion", "listo"].includes(order.status);
+  const waiting = ["pendiente", "confirmado", "en_produccion"].includes(order.status);
+  const toDay = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(d);
   const next = NEXT_STATUSES[order.status];
   const phone = order.customer.phone.replace(/\D/g, "");
 
@@ -62,6 +66,7 @@ export default async function OrderPage({ params }: PageProps<"/admin/pedidos/[c
                     </p>
                   )}
                   {!l.bundleItems && <Split fromStock={l.fromStock} toProduce={l.toProduce} />}
+                  {waiting && !(l.label && !l.bundleItems) && <ForceStock code={order.code} index={i} forced={!!l.forceStock} />}
                   {l.bundleItems && (
                     <ul className="mt-2 flex flex-col gap-1.5 rounded-lg bg-muted p-2.5">
                       {l.bundleItems.map((b, j) => (
@@ -115,12 +120,13 @@ export default async function OrderPage({ params }: PageProps<"/admin/pedidos/[c
         <div className="flex flex-col gap-4">
           <Card className="p-4">
             <h2 className="font-bold">Despacho</h2>
-            <p className="mt-2 text-sm">
-              Fecha límite: <b>{fmtDate(order.dispatchBy)}</b>{" "}
-              {!["despachado", "entregado", "cancelado"].includes(order.status) && (
-                <span className={due.tone === "danger" ? "font-bold text-danger" : "text-muted-foreground"}>({due.text})</span>
-              )}
-            </p>
+            <OrderDate
+              code={order.code}
+              day={toDay(order.dispatchBy)}
+              dayLabel={fmtDate(order.dispatchBy)}
+              due={active ? due : undefined}
+              editable={active}
+            />
             {next.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-2">
                 {next
@@ -140,7 +146,12 @@ export default async function OrderPage({ params }: PageProps<"/admin/pedidos/[c
               </div>
             )}
             <p className="mt-3 text-xs text-muted-foreground">
-              Al marcar <b>despachado</b>, las piezas reservadas salen del almacén. Al cancelar, la reserva se libera.
+              Al marcar <b>despachado</b>, las piezas reservadas salen del almacén. Al cancelar, la reserva se libera y pasa a
+              otros pedidos.
+            </p>
+            <p className="mt-2 text-xs text-muted-foreground">
+              El stock del almacén se reparte entre pedidos por <b>fecha de entrega</b> (la más próxima primero). Con{" "}
+              <b>📌 Forzar del almacén</b> en un producto, este pedido toma esas piezas antes que los demás.
             </p>
           </Card>
 

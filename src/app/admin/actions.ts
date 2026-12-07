@@ -8,10 +8,12 @@ import { formatPrice } from "@/lib/format";
 import { TRANSLUCENT_OPACITY } from "@/config/filaments";
 import { allowedFilaments, toModel } from "@/lib/db/catalog-map";
 import { clientPromise, collections } from "@/lib/db/mongo";
-import { allocateToOrders } from "@/lib/orders/allocate";
+import { orderSlugs, rebalanceStock, type Rebalanced } from "@/lib/orders/allocate";
 import { ORDER_STATUSES, type OrderStatus } from "@/lib/db/schema";
 import { changeOrderStatus, StatusError } from "@/lib/orders/status";
 import { colorKey, stockTarget } from "@/lib/stock-colors";
+import { destroyImage, isOwnImageUrl, ROOT_FOLDER, signUpload } from "@/lib/admin/cloudinary";
+import type { ImageDoc, ProductDoc } from "@/lib/db/schema";
 
 
 export type ActionState = { error?: string; ok?: string } | undefined;
@@ -67,8 +69,14 @@ export async function setOrderStatus(_: ActionState, form: FormData): Promise<Ac
     if (err instanceof StatusError) return { error: err.message };
     throw err;
   }
+  // Al cancelar se libera su reserva: pasa a los pedidos que esperan esas piezas
+  let note = "";
+  if (to === "cancelado") {
+    const order = await (await collections()).orders.findOne({ code });
+    if (order) note = await rebalance(admin.email, orderSlugs(order), `cancelación del pedido ${code}`);
+  }
   changed();
-  return { ok: "Estado actualizado" };
+  return { ok: `Estado actualizado${note}` };
 }
 
 export async function setOrderPaid(form: FormData) {
@@ -127,23 +135,123 @@ export async function setItemPrice(_: ActionState, form: FormData): Promise<Acti
   return { ok: "Precio actualizado" };
 }
 
+/** Estados en los que el pedido todavía espera piezas (se puede repartir su stock) */
+const WAITING_STATUSES: OrderStatus[] = ["pendiente", "confirmado", "en_produccion"];
+
+/** "2026-12-24" → mediodía de ese día en Lima (evita saltos de día por zona horaria) */
+function parseDay(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(`${value}T12:00:00-05:00`);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/** Cambia la fecha de entrega del pedido y vuelve a repartir el stock de sus piezas por fecha */
+export async function setOrderDispatch(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  const code = str(form, "code");
+  const date = parseDay(str(form, "date"));
+  if (!date) return { error: "Fecha inválida" };
+
+  const { orders } = await collections();
+  const order = await orders.findOne({ code });
+  if (!order) return { error: "Pedido no encontrado" };
+  if (!["pendiente", "confirmado", "en_produccion", "listo"].includes(order.status)) {
+    return { error: "El pedido ya no está activo" };
+  }
+  if (fmtDay(order.dispatchBy) === fmtDay(date)) return { ok: "Sin cambios" };
+
+  const now = new Date();
+  const r = await orders.updateOne(
+    { _id: order._id, updatedAt: order.updatedAt },
+    {
+      $set: { dispatchBy: date, updatedAt: now },
+      $push: { statusHistory: { status: order.status, at: now, by: admin.email, note: `📅 Fecha de entrega: ${fmtDay(order.dispatchBy)} → ${fmtDay(date)}` } },
+    },
+  );
+  if (!r.modifiedCount) return { error: "El pedido cambió mientras tanto. Recarga e intenta de nuevo." };
+  const note = WAITING_STATUSES.includes(order.status)
+    ? await rebalance(admin.email, orderSlugs(order), `cambio de fecha de entrega en ${code}`)
+    : "";
+  changed();
+  return { ok: `Fecha guardada${note}` };
+}
+
+/**
+ * Fuerza (o deja de forzar) que un producto del pedido salga del almacén: toma stock
+ * antes que los demás pedidos, aunque su fecha de entrega sea más lejana.
+ */
+export async function setLineForce(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  const code = str(form, "code");
+  const index = int(form, "index");
+  const force = form.get("force") === "1";
+
+  const { orders } = await collections();
+  const order = await orders.findOne({ code });
+  const line = order?.items[index];
+  if (!order || !line) return { error: "Ítem no encontrado" };
+  if (!WAITING_STATUSES.includes(order.status)) return { error: "Sólo en pedidos que aún esperan piezas" };
+  if (line.label && !line.bundleItems) return { error: "Lleva etiqueta personalizada: se imprime para este pedido" };
+  if (!!line.forceStock === force) return { ok: "Sin cambios" };
+
+  const now = new Date();
+  const name = line.variantName ? `${line.name} (${line.variantName})` : line.name;
+  await orders.updateOne(
+    { _id: order._id },
+    {
+      ...(force ? { $set: { [`items.${index}.forceStock`]: true, updatedAt: now } } : { $set: { updatedAt: now }, $unset: { [`items.${index}.forceStock`]: "" } }),
+      $push: {
+        statusHistory: {
+          status: order.status,
+          at: now,
+          by: admin.email,
+          note: force ? `📌 ${name}: asignación del almacén forzada` : `${name}: ya no tiene asignación forzada (vuelve a repartirse por fecha)`,
+        },
+      },
+    },
+  );
+  const note = await rebalance(admin.email, orderSlugs({ items: [line] }), force ? `asignación forzada en ${code}` : `${code} dejó de estar forzado`);
+  // Forzado sin stock suficiente: avisar cuánto quedó por producir
+  const after = (await orders.findOne({ _id: order._id }))?.items[index];
+  const missing = after ? (after.bundleItems ? after.bundleItems.reduce((s, b) => s + b.toProduce, 0) : after.toProduce) : 0;
+  changed();
+  if (force && missing > 0) return { ok: `Forzado${note}. Ojo: no hay stock suficiente, quedan ${missing} por producir` };
+  return { ok: (force ? "Forzado" : "Sin forzar") + note };
+}
+
+const fmtDay = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(d);
+
 /* ------------------------------- Inventario ------------------------------- */
 
-/** Tras un ingreso: el stock libre va a los pedidos que esperan esa pieza. Devuelve el texto para el admin */
-async function allocate(slug: string, variantId: string, key: string | undefined, by: string) {
+/**
+ * Reparte el stock de esas piezas entre los pedidos en espera (forzados primero, después
+ * por fecha de entrega). Devuelve el texto para el admin.
+ */
+async function rebalance(by: string, slugs: string[] | undefined, reason: string) {
   const client = await clientPromise;
   const db = await collections();
   const session = client.startSession();
-  let assigned: { code: string; qty: number }[] = [];
+  let changes: Rebalanced[] = [];
   try {
     await session.withTransaction(async () => {
-      assigned = await allocateToOrders(db, session, slug, variantId, key, by);
+      changes = await rebalanceStock(db, session, by, slugs, reason);
     });
   } finally {
     await session.endSession();
   }
-  return assigned.length ? ` · asignado a ${assigned.map((a) => `${a.code} (${a.qty})`).join(", ")}` : "";
+  return describeRebalance(changes);
 }
+
+function describeRebalance(changes: Rebalanced[]) {
+  const given = changes.filter((c) => c.qty > 0).map((c) => `${c.code} +${c.qty}`);
+  const taken = changes.filter((c) => c.qty < 0).map((c) => `${c.code} ${c.qty}`);
+  return [given.length && ` · asignado a ${given.join(", ")}`, taken.length && ` · vuelve a producir en ${taken.join(", ")}`]
+    .filter(Boolean)
+    .join("");
+}
+
+/** Tras un ingreso de stock: se reparte entre los pedidos que esperan esa pieza */
+const allocate = (slug: string, by: string, reason: string) => rebalance(by, [slug], reason);
 
 /**
  * Movimiento de stock manual:
@@ -197,7 +305,7 @@ export async function moveStock(_: ActionState, form: FormData): Promise<ActionS
     by: admin.email,
     at: now,
   });
-  const assignedNote = delta > 0 ? await allocate(slug, variantId, ck, admin.email) : "";
+  const assignedNote = delta > 0 ? await allocate(slug, admin.email, type === "ingreso" ? "ingreso de stock" : "ajuste de stock") : "";
   changed();
   return { ok: (type === "ingreso" ? `+${qty} en almacén` : `Stock ajustado (${delta > 0 ? "+" : ""}${delta})`) + assignedNote };
 }
@@ -260,7 +368,7 @@ export async function addColorStock(_: ActionState, form: FormData): Promise<Act
     { arrayFilters: exists ? target.arrayFilters : [{ "v.id": variantId }] },
   );
   await stockMovements.insertOne({ productSlug: slug, variantId, colorKey: ck, type: "ingreso", qty, note, by: admin.email, at: now });
-  const assignedNote = await allocate(slug, variantId, ck, admin.email);
+  const assignedNote = await allocate(slug, admin.email, "ingreso de stock en otros colores");
   changed();
   return { ok: `+${qty} en almacén${assignedNote}` };
 }
@@ -269,23 +377,12 @@ export async function addColorStock(_: ActionState, form: FormData): Promise<Act
  * Revisa todo el stock libre y lo asigna a los pedidos que esperan esas piezas
  * (ej. stock cargado antes de un cambio de color por defecto)
  */
+/** Vuelve a repartir todo el stock entre los pedidos en espera (forzados primero, después por fecha) */
 export async function allocateAll(): Promise<ActionState> {
   const admin = await requireAdmin();
-  const { products } = await collections();
-  const docs = await products.find({ bundle: { $exists: false } }, { projection: { slug: 1, variants: 1 } }).toArray();
-  const notes: string[] = [];
-  for (const p of docs) {
-    for (const v of p.variants) {
-      const stocks = [{ key: undefined, stock: v.stock }, ...(v.colorStock ?? []).map((c) => ({ key: c.key, stock: c.stock }))];
-      for (const s of stocks) {
-        if (s.stock.onHand - s.stock.reserved <= 0) continue;
-        const note = await allocate(p.slug, v.id, s.key, admin.email);
-        if (note) notes.push(`${p.slug}${note}`);
-      }
-    }
-  }
+  const note = await rebalance(admin.email, undefined, "reparto manual desde Inventario");
   changed();
-  return { ok: notes.length ? notes.join(" · ") : "No hay pedidos esperando piezas que estén en stock" };
+  return { ok: note ? `Stock repartido${note}` : "El stock ya está repartido según las fechas de entrega" };
 }
 
 /** Quita una combinación de colores sin stock ni reservas */
@@ -431,3 +528,114 @@ export async function setFilamentActive(form: FormData) {
   await filaments.updateOne({ _id: str(form, "id") }, { $set: { active: form.get("active") === "1", updatedAt: new Date() } });
   changed();
 }
+
+
+/* ---------------------------------- Fotos --------------------------------- */
+
+/** "product" = fotos del producto; si no, el id de la variante */
+export type ImageTarget = "product" | string;
+
+/** Carpeta de Cloudinary del producto (igual que `pnpm upload:cloudinary`) */
+const productFolder = (p: Pick<ProductDoc, "slug" | "categorySlugs">) => `${ROOT_FOLDER}/${p.categorySlugs[0] ?? "otros"}/${p.slug}`;
+
+/** Dónde están las fotos del objetivo dentro del documento, y su lista actual */
+function imageSlot(product: ProductDoc, target: ImageTarget) {
+  if (target === "product") {
+    return { path: "images", field: "images", label: product.name, images: product.images ?? [] };
+  }
+  const i = product.variants.findIndex((v) => v.id === target);
+  if (i === -1) return null;
+  const v = product.variants[i];
+  return { path: `variants.${i}.images`, field: `variant:${v.id}:images`, label: `${product.name} – ${v.name || v.id}`, images: v.images ?? [] };
+}
+
+/** Guarda la lista de fotos del objetivo (vacía en una variante = usa las del producto) */
+async function saveImages(product: ProductDoc, slot: NonNullable<ReturnType<typeof imageSlot>>, images: ImageDoc[]) {
+  const { products } = await collections();
+  const empty = images.length === 0 && slot.path !== "images";
+  await products.updateOne(
+    { _id: product._id },
+    {
+      ...(empty ? { $unset: { [slot.path]: "" } } : {}),
+      $set: { ...(empty ? {} : { [slot.path]: images }), updatedAt: new Date() },
+      // Que `pnpm db:seed --update` no pise las fotos cargadas desde el admin
+      $addToSet: { adminFields: slot.field },
+    },
+  );
+  changed();
+}
+
+/** Firma para subir fotos de este producto directo a Cloudinary desde el navegador */
+export async function signProductImageUpload(slug: string) {
+  await requireAdmin();
+  const { products } = await collections();
+  const product = await products.findOne({ slug }, { projection: { slug: 1, categorySlugs: 1 } });
+  if (!product) return { error: "Producto no encontrado" } as const;
+  const signed = signUpload(productFolder(product));
+  if (!signed) return { error: "Faltan las variables de Cloudinary en el servidor (CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET, CLOUDINARY_CLOUD_NAME)" } as const;
+  return { ok: signed } as const;
+}
+
+/** Agrega al final las fotos ya subidas a Cloudinary */
+export async function addProductImages(
+  slug: string,
+  target: ImageTarget,
+  uploaded: { url: string; publicId: string; width?: number; height?: number }[],
+): Promise<ActionState> {
+  await requireAdmin();
+  const { products } = await collections();
+  const product = await products.findOne({ slug });
+  if (!product) return { error: "Producto no encontrado" };
+  const slot = imageSlot(product, target);
+  if (!slot) return { error: "Variante no encontrada" };
+  const folder = `${productFolder(product)}/`;
+  const valid = uploaded.filter((u) => isOwnImageUrl(u.url) && u.publicId.startsWith(folder));
+  if (!valid.length) return { error: "No se recibió ninguna foto válida" };
+
+  const added: ImageDoc[] = valid.map((u) => ({
+    url: u.url,
+    publicId: u.publicId,
+    alt: slot.label,
+    ...(Number.isFinite(u.width) && Number.isFinite(u.height) ? { width: u.width, height: u.height } : {}),
+  }));
+  await saveImages(product, slot, [...slot.images, ...added]);
+  return { ok: `${added.length} foto(s) agregada(s)` };
+}
+
+/** Borrar, mover o marcar como principal una foto (se identifica por su URL) */
+export async function editProductImage(
+  slug: string,
+  target: ImageTarget,
+  url: string,
+  op: "remove" | "main" | "left" | "right",
+): Promise<ActionState> {
+  await requireAdmin();
+  const { products } = await collections();
+  const product = await products.findOne({ slug });
+  if (!product) return { error: "Producto no encontrado" };
+  const slot = imageSlot(product, target);
+  if (!slot) return { error: "Variante no encontrada" };
+  const images = [...slot.images];
+  const i = images.findIndex((img) => img.url === url);
+  if (i === -1) return { error: "La foto ya no está (recarga la página)" };
+
+  const [img] = images.splice(i, 1);
+  if (op === "main") images.unshift(img);
+  else if (op === "left") images.splice(Math.max(0, i - 1), 0, img);
+  else if (op === "right") images.splice(Math.min(images.length, i + 1), 0, img);
+  await saveImages(product, slot, images);
+
+  // Si nadie más la usa (otra variante, otro producto, un pack), se borra de Cloudinary
+  if (op === "remove" && img.publicId) {
+    const stillUsed = await products.countDocuments({
+      $or: [
+        { "images.publicId": img.publicId },
+        { "variants.images.publicId": img.publicId },
+        { "bundle.sizes.images.publicId": img.publicId },
+      ],
+    });
+    if (!stillUsed) await destroyImage(img.publicId);
+  }
+  return { ok: op === "remove" ? "Foto eliminada" : "Orden guardado" };
+}
+

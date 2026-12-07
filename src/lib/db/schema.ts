@@ -174,7 +174,8 @@ export interface ProductDoc {
   blockedFilaments: string[];
   /**
    * Campos que se cambiaron desde el admin y `pnpm db:seed --update` no debe pisar:
-   * "published", "price", "compareAtPrice", "variant:<id>:price", "size:<id>:price"
+   * "published", "price", "compareAtPrice", "images", "variant:<id>:price",
+   * "variant:<id>:images", "size:<id>:price"
    */
   adminFields?: string[];
   createdAt: Date;
@@ -237,6 +238,11 @@ export interface OrderLineDoc {
   toProduce: number;
   /** Stock del que salieron las unidades: colorKey de otra combinación (sin valor = colores originales) */
   stockKey?: string;
+  /**
+   * Asignación forzada desde el admin: esta línea toma stock del almacén antes que
+   * cualquier otra (aunque tenga fecha más lejana) y no se le quita al repartir.
+   */
+  forceStock?: boolean;
 }
 
 export interface OrderDoc {
@@ -255,7 +261,7 @@ export interface OrderDoc {
   items: OrderLineDoc[];
   total: number;
   payment: { method: "contra_entrega"; paid: boolean };
-  /** Fecha límite de despacho (createdAt + leadTimeDays hábiles del ítem más lento) */
+  /** Fecha de entrega (createdAt + leadTimeDays hábiles del ítem más lento); editable en el admin */
   dispatchBy: Date;
   statusHistory: { status: OrderStatus; at: Date; by?: string; note?: string }[];
   createdAt: Date;

@@ -155,7 +155,8 @@ export function BundleDetail({ product, categories, bundle }: { product: Product
         productSlug: product.slug,
         variantId: size.id,
         name: product.name,
-        variantName: `${size.name} · ${size.slots} ${size.slots === 1 ? singular : plural}`,
+        // Se cuentan piezas, no lugares (el nacimiento ocupa 2 lugares pero es 1 pieza)
+        variantName: `${size.name} · ${picks.length} ${picks.length === 1 ? singular : plural}`,
         price: total,
         image: preset ? product.images[0] : (picks[0]?.item.image ?? product.images[0]),
         bundleItems: contents,

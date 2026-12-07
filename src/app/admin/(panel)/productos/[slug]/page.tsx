@@ -8,6 +8,7 @@ import { setVariantActive } from "../../../actions";
 import { Card, PageTitle } from "../../../_components/ui";
 import { Toggle } from "../../../_components/toggle";
 import { BlockedFilamentsForm } from "./blocked-filaments-form";
+import { ImageManager, type ImageGroup } from "./image-manager";
 import { PriceForm } from "./price-form";
 
 export default async function ProductAdminPage({ params }: PageProps<"/admin/productos/[slug]">) {
@@ -20,6 +21,14 @@ export default async function ProductAdminPage({ params }: PageProps<"/admin/pro
   const models = [product.model3d, ...product.variants.map((v) => v.model3d)].filter((m) => !!m);
   const fixedColors = new Set(models.flatMap((m) => m.parts.filter((p) => !p.editable).map((p) => p.defaultColor)));
 
+  // Fotos: las del producto y, si tiene variantes reales, las de cada una
+  const hasVariants = !product.bundle && !(product.variants.length === 1 && product.variants[0].id === "default");
+  const pics = (list?: { url: string; alt: string }[]) => (list ?? []).map(({ url, alt }) => ({ url, alt }));
+  const imageGroups: ImageGroup[] = [
+    { id: "product", label: "Producto", images: pics(product.images) },
+    ...(hasVariants ? product.variants.map((v) => ({ id: v.id, label: v.name || v.id, images: pics(v.images) })) : []),
+  ];
+
   return (
     <>
       <Link href="/admin/productos" className="text-sm text-muted-foreground hover:text-foreground">← Productos</Link>
@@ -31,6 +40,11 @@ export default async function ProductAdminPage({ params }: PageProps<"/admin/pro
       </PageTitle>
 
       <div className="grid gap-4 lg:grid-cols-2">
+        <Card className="p-4 lg:col-span-2">
+          <h2 className="font-bold">Fotos</h2>
+          <ImageManager slug={product.slug} groups={imageGroups} />
+        </Card>
+
         <Card className="p-4">
           <h2 className="font-bold">Precios</h2>
           <PriceForm

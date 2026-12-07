@@ -389,7 +389,8 @@ function buildBundleLine(
     ...(baseVariant ? describeColors(baseVariant.model3d, base?.colors) : []),
     ...(label ? describeLabel(label) : []),
   ];
-  const variantName = `${size.name} · ${size.slots} ${size.slots === 1 ? bundle.itemLabel.singular : bundle.itemLabel.plural}`;
+  // Se cuentan piezas, no lugares (el nacimiento ocupa 2 lugares pero es 1 pieza)
+  const variantName = `${size.name} · ${picks.length} ${picks.length === 1 ? bundle.itemLabel.singular : bundle.itemLabel.plural}`;
   const doc = docImage(product);
 
   return {

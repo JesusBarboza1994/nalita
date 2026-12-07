@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Fragment } from "react";
 import {
+  getCategoryDocs,
   getFilamentDocs,
   getInventory,
   getPartLabels,
@@ -13,6 +13,7 @@ import {
   PageTitle,
   type FilamentLookup,
 } from "../../_components/ui";
+import { FilterBar, FilterEmpty, FilterItem, ListFilter } from "../../_components/list-filter";
 import { AllocateButton } from "./allocate-button";
 import { ColorStockForm } from "./color-stock-form";
 import { StockForm } from "./stock-form";
@@ -21,11 +22,21 @@ export const metadata = { title: "Inventario" };
 
 export default async function InventoryPage() {
   await requireAdmin();
-  const [rows, filamentDocs, partLabels] = await Promise.all([
+  const [rows, filamentDocs, partLabels, categoryDocs] = await Promise.all([
     getInventory(),
     getFilamentDocs(),
     getPartLabels(),
+    getCategoryDocs(),
   ]);
+  // Sólo las categorías que tienen piezas en el inventario
+  const categories = categoryDocs
+    .filter((c) => rows.some((r) => r.categorySlugs.includes(c.slug)))
+    .map((c) => ({ slug: c.slug, name: c.name }));
+  // El buscador mira producto, variante y SKU
+  const items = rows.map((r) => ({
+    name: `${r.productName} ${r.variantName} ${r.sku}`,
+    categorySlugs: r.categorySlugs,
+  }));
   const filaments: FilamentLookup = Object.fromEntries(
     filamentDocs.map((f) => [f._id, { name: f.name, hex: f.hex }]),
   );
@@ -58,7 +69,7 @@ export default async function InventoryPage() {
   });
 
   return (
-    <>
+    <ListFilter>
       <PageTitle
         title="Inventario"
         subtitle="Stock físico por variante: en sus colores originales y, debajo, en otras combinaciones de colores. Disponible = en almacén − reservado por pedidos. A producir = piezas de pedidos que aún no se imprimieron."
@@ -89,6 +100,13 @@ export default async function InventoryPage() {
         </Card>
       )}
 
+      <FilterBar
+        categories={categories}
+        total={rows.length}
+        items={items}
+        placeholder="Buscar por producto, variante o SKU…"
+      />
+
       <Card className="max-h-[calc(100dvh-7rem)] overflow-auto">
         <table className="w-full min-w-[900px] text-sm">
           <thead className="sticky top-0 z-10 bg-surface text-left text-xs uppercase text-muted-foreground shadow-[inset_0_-1px_0_var(--border)]">
@@ -103,12 +121,16 @@ export default async function InventoryPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {rows.map((r) => {
+            {rows.map((r, i) => {
               const dim =
                 !r.variantActive || !r.productActive ? "opacity-60" : "";
               const labels = partLabels[`${r.productSlug}|${r.variantId}`];
               return (
-                <Fragment key={`${r.productSlug}|${r.variantId}`}>
+                <FilterItem
+                  key={`${r.productSlug}|${r.variantId}`}
+                  name={items[i].name}
+                  categorySlugs={r.categorySlugs}
+                >
                   <tr className={`align-top ${dim}`}>
                     <td className="px-4 py-3">
                       <Link
@@ -273,12 +295,17 @@ export default async function InventoryPage() {
                       </td>
                     </tr>
                   ))}
-                </Fragment>
+                </FilterItem>
               );
             })}
           </tbody>
         </table>
+        <FilterEmpty items={items}>
+          <p className="p-8 text-center text-sm text-muted-foreground">
+            Nada en el inventario coincide con el filtro.
+          </p>
+        </FilterEmpty>
       </Card>
-    </>
+    </ListFilter>
   );
 }

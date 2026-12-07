@@ -188,7 +188,7 @@ try {
       continue;
     }
     // Conserva lo que se gestiona desde el admin: stock (también el de otros colores), bloqueos,
-    // y lo editado en el admin (adminFields: publicado y precios)
+    // y lo editado en el admin (adminFields: publicado, precios y fotos)
     const admin = new Set(existing.adminFields ?? []);
     const keep = (target, key, from) => {
       if (from[key] === undefined) delete target[key];
@@ -200,10 +200,11 @@ try {
       if (!prev) return v;
       const merged = { ...v, active: prev.active, stock: prev.stock, ...(prev.colorStock ? { colorStock: prev.colorStock } : {}) };
       if (admin.has(`variant:${v.id}:price`)) keep(merged, "price", prev);
+      if (admin.has(`variant:${v.id}:images`)) keep(merged, "images", prev);
       return merged;
     });
     const { createdAt, active, blockedFilaments, ...content } = doc;
-    for (const field of ["published", "price", "compareAtPrice"]) if (admin.has(field)) keep(content, field, existing);
+    for (const field of ["published", "price", "compareAtPrice", "images"]) if (admin.has(field)) keep(content, field, existing);
     if (content.bundle && existing.bundle) {
       const prevSizes = new Map(existing.bundle.sizes.map((s) => [s.id, s]));
       content.bundle = {
