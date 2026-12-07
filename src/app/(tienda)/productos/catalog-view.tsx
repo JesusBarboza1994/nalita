@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { ProductGrid } from "@/components/product-card";
 import { getPriceRange } from "@/lib/product-utils";
 import { searchProducts } from "@/lib/search";
@@ -15,7 +15,14 @@ const SORTS = {
 } as const;
 type SortKey = keyof typeof SORTS;
 
-export function CatalogView({ products, categories }: { products: Product[]; categories: Category[] }) {
+/** Categoría en temporada: su banner con los packs, que no se repiten en la lista */
+export interface SeasonSection {
+  slug: string;
+  packSlugs: string[];
+  banner: ReactNode;
+}
+
+export function CatalogView({ products, categories, seasons = [] }: { products: Product[]; categories: Category[]; seasons?: SeasonSection[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -32,14 +39,17 @@ export function CatalogView({ products, categories }: { products: Product[]; cat
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };
 
+  // Sin búsqueda, los packs van en el banner de su temporada; al buscar aparecen como resultados
+  const banners = q ? [] : seasons.filter((s) => !category || s.slug === category);
   const results = useMemo(() => {
-    let list = searchProducts(products, q, categories);
+    const packs = new Set(q ? [] : seasons.flatMap((s) => s.packSlugs));
+    let list = searchProducts(products, q, categories).filter((p) => !packs.has(p.slug));
     if (category) list = list.filter((p) => p.categorySlugs.includes(category));
     if (sort === "nuevos") list = [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     if (sort === "precio-asc") list = [...list].sort((a, b) => getPriceRange(a).min - getPriceRange(b).min);
     if (sort === "precio-desc") list = [...list].sort((a, b) => getPriceRange(b).min - getPriceRange(a).min);
     return list;
-  }, [products, categories, q, category, sort]);
+  }, [products, categories, seasons, q, category, sort]);
 
   return (
     <>
@@ -78,6 +88,12 @@ export function CatalogView({ products, categories }: { products: Product[]; cat
           × Quitar búsqueda “{q}”
         </button>
       )}
+
+      {banners.map((s) => (
+        <div key={s.slug} className="mt-6">
+          {s.banner}
+        </div>
+      ))}
 
       <div className="mt-8">
         {results.length > 0 ? (
