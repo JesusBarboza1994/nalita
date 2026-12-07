@@ -58,6 +58,7 @@ export interface InventoryRow {
   productName: string;
   productActive: boolean;
   published: boolean;
+  categorySlugs: string[];
   isBundle: boolean;
   variantId: string;
   variantName: string;
@@ -119,6 +120,7 @@ export async function getInventory(): Promise<InventoryRow[]> {
           productName: p.name,
           productActive: p.active,
           published: p.published,
+          categorySlugs: p.categorySlugs,
           isBundle: !!p.bundle,
           variantId: v.id,
           variantName: v.name,
@@ -171,6 +173,8 @@ export async function getProductionQueue(): Promise<ProductionGroup[]> {
     order: OrderDoc,
     piece: { productSlug: string; variantId: string; sku: string; name: string; colors?: Record<string, string> },
     qty: number,
+    /** Fecha de entrega del pedido */
+    due: Date,
     label?: ProductionGroup["label"],
   ) => {
     if (qty <= 0) return;
@@ -185,24 +189,26 @@ export async function getProductionQueue(): Promise<ProductionGroup[]> {
       label,
       quantity: 0,
       orders: [],
-      dispatchBy: order.dispatchBy,
+      dispatchBy: due,
     };
     g.quantity += qty;
     const entry = g.orders.find((o) => o.code === order.code);
     if (entry) entry.quantity += qty;
-    else g.orders.push({ code: order.code, quantity: qty, status: order.status, dispatchBy: order.dispatchBy });
-    if (order.dispatchBy < g.dispatchBy) g.dispatchBy = order.dispatchBy;
+    else g.orders.push({ code: order.code, quantity: qty, status: order.status, dispatchBy: due });
+    if (entry && due < entry.dispatchBy) entry.dispatchBy = due;
+    if (due < g.dispatchBy) g.dispatchBy = due;
     groups.set(key, g);
   };
 
   for (const order of active) {
     for (const line of order.items) {
       const name = line.variantName ? `${line.name} – ${line.variantName}` : line.name;
-      add(order, { ...line, name }, line.toProduce, line.label);
+      const due = order.dispatchBy;
+      add(order, { ...line, name }, line.toProduce, due, line.label);
       for (const b of line.bundleItems ?? []) {
         // La etiqueta del pack va en la base (primer componente)
         const isBase = b === line.bundleItems![0] && !!line.label;
-        add(order, b, b.toProduce, isBase ? line.label : undefined);
+        add(order, b, b.toProduce, due, isBase ? line.label : undefined);
       }
     }
   }
@@ -212,6 +218,11 @@ export async function getProductionQueue(): Promise<ProductionGroup[]> {
 export async function getFilamentDocs() {
   const { filaments } = await collections();
   return filaments.find().sort({ order: 1 }).toArray();
+}
+
+export async function getCategoryDocs() {
+  const { categories } = await collections();
+  return categories.find().sort({ order: 1 }).toArray();
 }
 
 export async function getProductDocs() {

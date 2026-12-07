@@ -293,4 +293,44 @@ const classicPack: Product = {
   createdAt: "2026-10-21",
 };
 
-export const christmasProducts: Product[] = [classicPack, customPack, ...figureProducts, tray];
+/**
+ * Pack del Nacimiento: Ángel + Nacimiento + Árbol grande sobre bandeja mediana, a S/ 52 fijo.
+ * El nacimiento ocupa 2 lugares, así que en este pack la bandeja mediana lleva 4 lugares.
+ * Las piezas van sin recargo (extraPrice: 0): el precio del pack es el total.
+ */
+const nativityPieces: BundleItemRef[] = [
+  { productSlug: "muneco-angel", extraPrice: 0 },
+  { productSlug: "nacimiento", slots: BIG_PIECES.nacimiento, extraPrice: 0 },
+  { productSlug: "arbol-navideno-grande", extraPrice: 0 },
+];
+
+const nativityPack: Product = {
+  id: "p-pack-navidad-nacimiento",
+  slug: "pack-nacimiento",
+  name: "Pack Nacimiento",
+  shortDescription: "Ángel, Nacimiento y Árbol grande sobre bandeja mediana.",
+  description:
+    "Una escena navideña completa con sentido: el Nacimiento, un Ángel tejido y el Árbol navideño grande, sobre una bandeja mediana. Ideal para armar el pesebre de la casa o regalar.",
+  categorySlugs: ["navidad"],
+  price: 52,
+  // TODO: reemplazar por la foto real del pack armado (se puede subir desde el admin)
+  images: [photo("nacimiento.png", "Pack Nacimiento: ángel, nacimiento y árbol grande con bandeja")],
+  options: [],
+  variants: [],
+  keywords: ["pack", "combo", "set", "nacimiento", "pesebre", "belen", "angel", "arbol", "navidad", "regalo", "bandeja"],
+  bundle: {
+    items: nativityPieces,
+    sizes: [{ id: "mediana", name: "Bandeja mediana", slots: 4, price: 52, base: { productSlug: TRAY, variantId: "v-bn-mediana" } }],
+    allowRepeats: false,
+    itemLabel: packLabel,
+    labelOption: trayLabel,
+    preset: { sizeId: "mediana", items: nativityPieces },
+    customizeSlug: customPack.slug,
+  },
+  featured: true,
+  isNew: true,
+  leadTimeDays: 4,
+  createdAt: "2026-12-07",
+};
+
+export const christmasProducts: Product[] = [classicPack, nativityPack, customPack, ...figureProducts, tray];
