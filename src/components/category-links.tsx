@@ -7,7 +7,7 @@ type NavLink = { href: string; label: string; highlighted?: boolean };
 
 function List({ links, active }: { links: NavLink[]; active?: string | null }) {
   return (
-    <ul className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-4 py-1.5 sm:mx-0 sm:px-0 sm:py-2">
+    <ul className="no-scrollbar -mx-4 flex gap-5 overflow-x-auto px-4 sm:mx-0 sm:gap-7 sm:px-0">
       {links.map((l) => {
         const isActive = active === l.href;
         return (
@@ -15,14 +15,10 @@ function List({ links, active }: { links: NavLink[]; active?: string | null }) {
             <Link
               href={l.href}
               aria-current={isActive ? "page" : undefined}
-              className={`block rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                l.highlighted
-                  ? isActive
-                    ? "bg-highlight text-highlight-foreground"
-                    : "bg-highlight/10 text-highlight hover:bg-highlight hover:text-highlight-foreground"
-                  : isActive
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              className={`block border-b-2 py-2.5 text-[15px] transition-colors ${
+                isActive
+                  ? `font-medium ${l.highlighted ? "border-highlight text-highlight" : "border-primary text-foreground"}`
+                  : `border-transparent hover:text-foreground ${l.highlighted ? "text-highlight" : "text-muted-foreground"}`
               }`}
             >
               {l.label}

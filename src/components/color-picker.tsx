@@ -61,14 +61,14 @@ export function ColorPicker({
 /** Pestañas Fotos / 3D */
 export function ViewTabs({ view, onChange }: { view: "fotos" | "3d"; onChange: (v: "fotos" | "3d") => void }) {
   return (
-    <div className="mb-3 inline-flex rounded-full border border-border bg-surface p-1 text-sm font-medium">
+    <div className="mb-3 inline-flex rounded-md border border-border bg-surface p-1 text-sm font-medium">
       {(["3d", "fotos"] as const).map((v) => (
         <button
           key={v}
           type="button"
           onClick={() => onChange(v)}
           aria-pressed={view === v}
-          className={`rounded-full px-4 py-1.5 transition-colors ${view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+          className={`rounded px-4 py-1.5 transition-colors ${view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
         >
           {v === "3d" ? "Ver en 3D" : "Fotos"}
         </button>

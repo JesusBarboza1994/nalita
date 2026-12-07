@@ -6,7 +6,7 @@ import { getCategories, getNavCategories, getProducts } from "@/lib/catalog";
 import { CatalogView } from "./catalog-view";
 
 export const metadata: Metadata = {
-  title: "Catálogo",
+  title: "Todos los productos",
 };
 
 export default async function ProductsPage() {
@@ -26,7 +26,7 @@ export default async function ProductsPage() {
       <Suspense
         fallback={
           <>
-            <h1 className="text-3xl font-bold">Catálogo</h1>
+            <h1 className="text-3xl font-semibold tracking-tight">Todos los productos</h1>
             <div className="mt-8">
               <ProductGrid products={products.filter((p) => !packSlugs.has(p.slug))} />
             </div>

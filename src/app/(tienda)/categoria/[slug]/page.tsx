@@ -29,23 +29,19 @@ export default async function CategoryPage({ params }: PageProps<"/categoria/[sl
     <div className="container-page py-6 sm:py-10">
       <nav className="text-sm text-muted-foreground">
         <Link href="/" className="hover:text-foreground">Inicio</Link> /{" "}
-        <Link href="/productos" className="hover:text-foreground">Catálogo</Link> / {category.name}
+        <Link href="/productos" className="hover:text-foreground">Todos los productos</Link> / {category.name}
       </nav>
-      {navCategory?.highlighted ? (
-        <div className="mt-4">
-          <h1 className="sr-only">{category.name}</h1>
+      <div className="mt-4">
+        <h1 className="text-3xl font-semibold tracking-tight">{category.name}</h1>
+        {!packs.length && <p className="mt-1 max-w-prose text-muted-foreground">{category.description}</p>}
+      </div>
+      {navCategory?.highlighted && packs.length > 0 && (
+        <div className="mt-6">
           <SeasonBanner category={navCategory} packs={packs} />
         </div>
-      ) : (
-        <div className="mt-4 flex items-center gap-4">
-          <span className="text-5xl">{category.icon}</span>
-          <div>
-            <h1 className="text-3xl font-bold">{category.name}</h1>
-            <p className="text-muted-foreground">{category.description}</p>
-          </div>
-        </div>
       )}
-      <div className="mt-8">
+      <div className="mt-10">
+        {packs.length > 0 && <h2 className="mb-5 text-xl font-semibold">Piezas sueltas y más</h2>}
         {listed.length > 0 ? (
           <ProductGrid products={listed} />
         ) : (

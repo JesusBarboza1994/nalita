@@ -30,10 +30,9 @@ export function CheckoutView() {
   if (placed) {
     return (
       <div className="mx-auto max-w-lg rounded-brand border border-border bg-surface p-8 text-center">
-        <p className="text-5xl">🎉</p>
-        <h1 className="mt-3 text-2xl font-bold">¡Pedido {placed.code} listo!</h1>
+        <h1 className="text-2xl font-semibold">¡Pedido {placed.code} listo!</h1>
         <p className="mt-2 text-muted-foreground">
-          Para confirmarlo, enviá el mensaje que preparamos por WhatsApp. Ahí coordinamos el envío y pagas al recibir.
+          Para confirmarlo, envía el mensaje que preparamos por WhatsApp. Ahí coordinamos la entrega y el pago.
         </p>
         <a href={placed.link} target="_blank" rel="noopener noreferrer" className="btn-whatsapp mt-6 w-full py-3 text-base">
           <WhatsAppIcon /> Enviar pedido por WhatsApp
@@ -91,15 +90,15 @@ export function CheckoutView() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-5 lg:gap-8">
-      <h1 className="text-2xl font-bold sm:text-3xl lg:col-span-5">Finalizar compra</h1>
+      <h1 className="text-3xl font-semibold tracking-tight lg:col-span-5">Finalizar compra</h1>
       <form onSubmit={onSubmit} className="lg:col-span-3">
 
-        <div className="flex items-start gap-3 rounded-brand border border-primary/30 bg-primary/5 p-4">
+        <div className="flex items-start gap-3 rounded-brand bg-muted p-4">
           <CashIcon className="mt-0.5 shrink-0 text-primary" />
           <div className="text-sm">
-            <p className="font-semibold">Pago contra entrega</p>
+            <p className="font-semibold">No pagas nada ahora</p>
             <p className="text-muted-foreground">
-              No pagas nada ahora. Al confirmar se abre WhatsApp con tu pedido para coordinar la entrega y abonas al recibir.
+              Al confirmar se abre WhatsApp con tu pedido. Por ahí coordinamos la entrega y el pago.
             </p>
           </div>
         </div>
@@ -151,7 +150,7 @@ export function CheckoutView() {
                 <p className="font-medium leading-tight">{item.name}</p>
                 {item.variantName && <p className="text-muted-foreground">{item.variantName}</p>}
                 {!!item.customizations?.length && (
-                  <p className="text-xs text-muted-foreground">🎨 {item.customizations.map((c) => `${c.label}: ${c.value}`).join(", ")}</p>
+                  <p className="text-xs text-muted-foreground">{item.customizations.map((c) => `${c.label}: ${c.value}`).join(", ")}</p>
                 )}
                 {item.bundleItems && (
                   <p className="text-xs text-muted-foreground">

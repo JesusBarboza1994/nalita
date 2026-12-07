@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
-import { CashIcon, TrashIcon } from "@/components/icons";
+import { TrashIcon } from "@/components/icons";
 import { ProductImage } from "@/components/product-image";
 import { cart, useCart } from "@/lib/cart-store";
 import { formatPrice } from "@/lib/format";
@@ -13,10 +13,9 @@ export function CartView() {
   if (items.length === 0) {
     return (
       <div className="mt-8 rounded-brand border border-dashed border-border p-12 text-center">
-        <p className="text-5xl">🛒</p>
-        <p className="mt-3 font-semibold">Tu carrito está vacío</p>
-        <p className="mt-1 text-sm text-muted-foreground">Descubre nuestros productos impresos en 3D.</p>
-        <Link href="/productos" className="btn-primary mt-6">Ver catálogo</Link>
+        <p className="font-semibold">Tu carrito está vacío</p>
+        <p className="mt-1 text-sm text-muted-foreground">Mira los productos y agrega los que te gusten.</p>
+        <Link href="/productos" className="btn-primary mt-6">Ver productos</Link>
       </div>
     );
   }
@@ -35,7 +34,7 @@ export function CartView() {
                   <Link href={`/producto/${item.productSlug}`} className="font-semibold hover:text-primary">{item.name}</Link>
                   {item.variantName && <p className="text-sm text-muted-foreground">{item.variantName}</p>}
                   {item.customizations?.map((c) => (
-                    <p key={c.label} className="text-xs text-muted-foreground">🎨 {c.label}: {c.value}</p>
+                    <p key={c.label} className="text-xs text-muted-foreground">{c.label}: {c.value}</p>
                   ))}
                   {item.bundleItems && (
                     <ul className="mt-1 text-xs text-muted-foreground">
@@ -54,7 +53,7 @@ export function CartView() {
                 </button>
               </div>
               <div className="mt-auto flex items-center justify-between gap-2">
-                <div className="flex items-center rounded-full border border-border">
+                <div className="flex items-center rounded-md border border-border">
                   <button className="h-8 w-8" onClick={() => cart.setQuantity(item.key, item.quantity - 1)} aria-label="Restar">−</button>
                   <span className="w-7 text-center text-sm font-semibold">{item.quantity}</span>
                   <button className="h-8 w-8" onClick={() => cart.setQuantity(item.key, item.quantity + 1)} aria-label="Sumar">+</button>
@@ -84,9 +83,7 @@ export function CartView() {
         </dl>
         <p className="mt-3 text-xs text-muted-foreground">{siteConfig.shippingNote}</p>
         <Link href="/checkout" className="btn-primary mt-5 w-full py-3">Finalizar compra</Link>
-        <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
-          <CashIcon width={16} height={16} className="text-primary" /> Pago contra entrega
-        </div>
+        <p className="mt-4 text-xs text-muted-foreground">No pagas nada ahora: coordinamos la entrega y el pago por WhatsApp.</p>
       </aside>
     </div>
   );

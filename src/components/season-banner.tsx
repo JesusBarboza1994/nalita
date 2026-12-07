@@ -11,60 +11,55 @@ export function seasonPacks(products: Product[]) {
 }
 
 /**
- * Banner para una categoría en temporada (ej. Navidad de octubre a diciembre).
- * Los packs van dentro del banner como opciones para elegir (no en la lista de productos).
+ * Bloque de una categoría en temporada (ej. Navidad de octubre a diciembre): una foto
+ * y la lista de packs con sus precios, como en una tienda física.
  */
 export function SeasonBanner({ category, packs = [] }: { category: NavCategory; packs?: Product[] }) {
-  return (
-    <div className="relative overflow-hidden rounded-brand bg-highlight p-5 text-highlight-foreground sm:p-8">
-      <div className="pointer-events-none absolute -right-6 -top-8 select-none text-[9rem] leading-none opacity-20 sm:text-[12rem]">
-        {category.icon}
-      </div>
-      {/* En pantallas chicas el botón baja debajo del texto; en grandes, todo en una línea */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div className="relative min-w-0 md:flex-1">
-          <p className="text-xs font-bold uppercase tracking-widest opacity-90">{category.season?.label ?? "Temporada"}</p>
-          <h2 className="mt-2 text-3xl font-extrabold sm:text-4xl">{category.name}</h2>
-          <p className="mt-2 opacity-90">{category.description}</p>
-        </div>
-        <Link
-          href={`/categoria/${category.slug}`}
-          className="btn relative shrink-0 self-start border md:self-auto border-highlight-foreground/60 px-5 py-2 text-sm hover:bg-highlight-foreground/10"
-        >
-          Ver todo {category.name}
-        </Link>
-      </div>
+  const photo = packs.find((p) => p.bundle?.preset)?.images[0] ?? packs[0]?.images[0];
 
-      {packs.length > 0 && (
-        <>
-          <p className="relative mt-6 text-sm font-semibold">Elige tu pack</p>
-          <div className="relative -mx-5 mt-2 flex snap-x gap-3 overflow-x-auto px-5 pb-1 no-scrollbar sm:mx-0 sm:grid sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] sm:overflow-visible sm:px-0">
+  return (
+    <div className="grid overflow-hidden rounded-brand bg-accent/45 md:grid-cols-[1.1fr_1fr]">
+      {photo && (
+        <div className="relative min-h-64 md:min-h-full">
+          <ProductImage image={photo} sizes="(min-width: 768px) 50vw, 100vw" className="h-full md:absolute md:inset-0 md:aspect-auto" />
+        </div>
+      )}
+      <div className="flex min-w-0 flex-col gap-3 p-5 sm:p-8">
+        <p className="text-[13px] font-medium text-highlight">{category.season?.label ?? "Temporada"}</p>
+        <h2 className="text-2xl font-semibold tracking-tight text-balance">
+          {packs.length ? `Packs de ${category.name}` : category.name}
+        </h2>
+        <p className="max-w-prose text-muted-foreground">{category.description}</p>
+
+        {packs.length > 0 && (
+          <ul className="mt-1 border-t border-foreground/10">
             {packs.map((p) => {
               const builder = !p.bundle!.preset;
               const { min, max } = getPriceRange(p);
               return (
-                <Link
-                  key={p.id}
-                  href={`/producto/${p.slug}`}
-                  className={`group flex w-40 shrink-0 snap-start flex-col overflow-hidden rounded-xl bg-surface text-foreground shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg sm:w-auto ${
-                    builder ? "ring-2 ring-highlight-foreground/70" : ""
-                  }`}
-                >
-                  <ProductImage image={p.images[0]} sizes="(min-width: 640px) 20vw, 160px" className="transition duration-300 group-hover:scale-[1.03]" />
-                  <div className="flex flex-1 flex-col gap-0.5 p-3">
-                    <span className="text-sm font-semibold leading-snug group-hover:text-primary">{p.name}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {min !== max ? "Desde " : ""}
+                <li key={p.id} className="border-b border-foreground/10">
+                  <Link href={`/producto/${p.slug}`} className="group flex items-baseline justify-between gap-4 py-3">
+                    <span className="min-w-0">
+                      <span className="font-medium underline-offset-4 group-hover:underline">{p.name}</span>
+                      <span className="block text-[13px] text-muted-foreground">
+                        {builder ? "Eliges la bandeja y las piezas" : p.shortDescription}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-muted-foreground">
+                      {min !== max ? "desde " : ""}
                       {formatPrice(min)}
                     </span>
-                    {builder && <span className="mt-1 text-xs font-semibold text-primary">Elige tus piezas →</span>}
-                  </div>
-                </Link>
+                  </Link>
+                </li>
               );
             })}
-          </div>
-        </>
-      )}
+          </ul>
+        )}
+
+        <Link href={`/categoria/${category.slug}`} className="mt-1 self-start font-medium underline underline-offset-4 hover:text-primary">
+          Ver todo {category.name}
+        </Link>
+      </div>
     </div>
   );
 }

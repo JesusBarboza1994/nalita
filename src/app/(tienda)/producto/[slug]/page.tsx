@@ -59,9 +59,9 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
       </div>
 
       {packs.length > 0 && (
-        <section className="mt-10 rounded-brand border border-primary/30 bg-primary/5 p-5">
-          <p className="font-semibold">🎁 También disponible en packs</p>
-          <p className="text-sm text-muted-foreground">Combínalo con otros productos y ahorra.</p>
+        <section className="mt-10 rounded-brand bg-accent/45 p-5">
+          <p className="font-semibold">También viene en packs</p>
+          <p className="text-sm text-muted-foreground">Combínalo con otras piezas sobre una bandeja.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {packs.map((p) => (
               <Link key={p.id} href={`/producto/${p.slug}`} className="btn-outline">
@@ -74,21 +74,21 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
 
       <section className="mt-14 grid gap-10 md:grid-cols-3">
         <div className="md:col-span-2">
-          <h2 className="text-xl font-bold">Descripción</h2>
+          <h2 className="text-xl font-semibold">Descripción</h2>
           <p className="mt-3 whitespace-pre-line leading-relaxed text-muted-foreground">{product.description}</p>
         </div>
         {(!!product.specs?.length || !!product.leadTimeDays) && (
           <div>
-            <h2 className="text-xl font-bold">Detalles</h2>
-            <dl className="mt-3 divide-y divide-border rounded-brand border border-border bg-surface text-sm">
+            <h2 className="text-xl font-semibold">Detalles</h2>
+            <dl className="mt-3 divide-y divide-border border-y border-border text-sm">
               {product.specs?.map((s) => (
-                <div key={s.label} className="flex justify-between gap-4 p-3">
+                <div key={s.label} className="flex justify-between gap-4 py-3">
                   <dt className="text-muted-foreground">{s.label}</dt>
                   <dd className="text-right font-medium">{s.value}</dd>
                 </div>
               ))}
               {!!product.leadTimeDays && (
-                <div className="flex justify-between gap-4 p-3">
+                <div className="flex justify-between gap-4 py-3">
                   <dt className="text-muted-foreground">Producción</dt>
                   <dd className="text-right font-medium">{product.leadTimeDays} días hábiles</dd>
                 </div>
@@ -100,7 +100,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
 
       {related.length > 0 && (
         <section className="mt-16">
-          <h2 className="text-xl font-bold">También te puede gustar</h2>
+          <h2 className="text-xl font-semibold">También te puede gustar</h2>
           <div className="mt-5">
             <ProductGrid products={related} />
           </div>

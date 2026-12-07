@@ -22,7 +22,7 @@ export function SearchBox({ className = "" }: { className?: string }) {
         type="search"
         placeholder="Buscar productos…"
         aria-label="Buscar productos"
-        className="input h-10 rounded-full py-2 pl-10 sm:h-auto sm:py-2.5"
+        className="input h-10 bg-background py-2 pl-10"
       />
     </form>
   );

@@ -6,18 +6,22 @@ export function ProductImage({
   image,
   sizes = "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw",
   priority = false,
+  aspect = "square",
   className = "",
 }: {
   image?: ProductImageType;
   sizes?: string;
   priority?: boolean;
+  /** Cuadrada (por defecto) o vertical 4:5, como en las tarjetas del catálogo */
+  aspect?: "square" | "portrait";
   className?: string;
 }) {
+  const ratio = aspect === "portrait" ? "aspect-[4/5]" : "aspect-square";
   if (!image) {
-    return <div className={`aspect-square w-full bg-muted ${className}`} />;
+    return <div className={`${ratio} w-full bg-muted ${className}`} />;
   }
   return (
-    <div className={`relative aspect-square w-full overflow-hidden bg-muted ${className}`}>
+    <div className={`relative ${ratio} w-full overflow-hidden bg-muted ${className}`}>
       <Image
         src={image.src}
         alt={image.alt}

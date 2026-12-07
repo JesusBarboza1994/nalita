@@ -12,7 +12,7 @@ import { colorsSummary, defaultColors, describeColors, editableParts } from "@/l
 import { getDefaultVariant, resolveVariants } from "@/lib/product-utils";
 import type { Category, LabelValue, PartColors, Product, ProductImage as ProductImageType, ResolvedVariant } from "@/lib/types";
 import { formatPrice } from "@/lib/format";
-import { AddedToCartLink, CashOnDeliveryNote, MobileBuyBar, ProductHeader, QuantityStepper, WhatsAppInquiry } from "./purchase-parts";
+import { AddedToCartLink, OrderNote, MobileBuyBar, ProductHeader, QuantityStepper, WhatsAppInquiry } from "./purchase-parts";
 
 export function ProductDetail({ product, categories }: { product: Product; categories: Category[] }) {
   const variants = useMemo<ResolvedVariant[]>(
@@ -76,7 +76,7 @@ export function ProductDetail({ product, categories }: { product: Product; categ
         ? "Escribe el nombre"
         : "Escribe el texto de la etiqueta"
       : added
-        ? "¡Agregado! ✓"
+        ? "Agregado al carrito"
         : "Agregar al carrito";
 
   const addToCart = () => {
@@ -135,7 +135,7 @@ export function ProductDetail({ product, categories }: { product: Product; categ
                     type="button"
                     onClick={() => selectValue(option.name, value)}
                     aria-pressed={active}
-                    className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
+                    className={`rounded-md border px-4 py-2 text-sm font-medium transition-colors ${
                       active ? "border-primary bg-primary/10 text-primary" : "border-border bg-surface hover:border-foreground/30"
                     } ${available ? "" : "text-muted-foreground line-through opacity-60"}`}
                   >
@@ -159,8 +159,8 @@ export function ProductDetail({ product, categories }: { product: Product; categ
         )}
 
         {model && editableParts(model).length > 0 && (
-          <div className="rounded-brand border border-border bg-surface p-4">
-            <p className="mb-3 text-sm font-semibold">🎨 Personaliza los colores</p>
+          <div className="border-t border-border pt-4">
+            <p className="mb-3 text-sm font-semibold">Elige los colores</p>
             <ColorPicker model={model} colors={colors} onChange={pickColor} onReset={() => setChosenColors({})} />
           </div>
         )}
@@ -180,9 +180,7 @@ export function ProductDetail({ product, categories }: { product: Product; categ
           detail={[variant.name, colorsSummary(model, colors)].filter(Boolean).join(" · ") || undefined}
         />
 
-        <CashOnDeliveryNote extra={product.customizable ? "La personalización la coordinamos por chat." : undefined} />
-
-        {variant.sku && <p className="text-xs text-muted-foreground">SKU: {variant.sku}</p>}
+        <OrderNote leadTimeDays={product.leadTimeDays} extra={product.customizable ? "La personalización la vemos por chat." : undefined} />
       </div>
 
       <MobileBuyBar
@@ -201,7 +199,7 @@ export function Gallery({ images }: { images: ProductImageType[] }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <ProductImage image={current} priority sizes="(min-width: 768px) 50vw, 100vw" className="rounded-brand border border-border" />
+      <ProductImage image={current} priority sizes="(min-width: 768px) 50vw, 100vw" className="rounded-brand" />
       {images.length > 1 && (
         <div className="grid grid-cols-5 gap-2">
           {images.map((img, i) => (
@@ -210,7 +208,7 @@ export function Gallery({ images }: { images: ProductImageType[] }) {
               type="button"
               onClick={() => setIndex(i)}
               aria-label={`Ver imagen ${i + 1}`}
-              className={`overflow-hidden rounded-xl border-2 ${i === index ? "border-primary" : "border-transparent"}`}
+              className={`overflow-hidden rounded-md border-2 ${i === index ? "border-primary" : "border-transparent"}`}
             >
               <ProductImage image={img} sizes="100px" />
             </button>

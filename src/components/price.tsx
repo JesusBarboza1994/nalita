@@ -16,8 +16,10 @@ export function Price({
   const sale = isOnSale(price, compareAtPrice);
   return (
     <div className="flex flex-wrap items-baseline gap-x-2">
-      {from && <span className="text-xs text-muted-foreground">Desde</span>}
-      <span className={`font-bold ${size === "lg" ? "text-3xl" : "text-base"} ${sale ? "text-primary" : ""}`}>
+      {from && <span className={size === "lg" ? "text-sm text-muted-foreground" : "text-[15px] text-muted-foreground"}>Desde</span>}
+      <span
+        className={`${size === "lg" ? "text-2xl font-semibold" : "text-[15px] text-muted-foreground"} ${sale ? "font-semibold text-highlight" : ""}`}
+      >
         {formatPrice(price)}
       </span>
       {sale && (

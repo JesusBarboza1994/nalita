@@ -4,9 +4,9 @@
  */
 export const siteConfig = {
   name: "nalita3d",
-  tagline: "Objetos impresos en 3D, hechos con amor",
+  tagline: "Piezas impresas en 3D, a pedido y en tus colores",
   description:
-    "Tienda de objetos impresos en 3D: decoración, macetas, llaveros, figuras y piezas personalizadas. Pagas cuando lo recibes.",
+    "Hacemos piezas impresas en 3D a pedido y en tus colores: figuras, lámparas, macetas y adornos. Coordinamos la entrega por WhatsApp.",
 
   /** URL pública del sitio (para metadatos / Open Graph) */
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
@@ -16,6 +16,9 @@ export const siteConfig = {
    * Se puede sobreescribir con la variable de entorno NEXT_PUBLIC_WHATSAPP_NUMBER.
    */
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "51900000000",
+
+  /** Producto cuya foto acompaña la presentación del inicio (si no existe, se usa el primer destacado) */
+  homePhotoSlug: "monstera-posavasos",
 
   /** Formato de precios */
   locale: "es-PE",
