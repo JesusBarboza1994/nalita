@@ -20,15 +20,16 @@ export function SeasonBanner({ category, packs = [] }: { category: NavCategory; 
       <div className="pointer-events-none absolute -right-6 -top-8 select-none text-[9rem] leading-none opacity-20 sm:text-[12rem]">
         {category.icon}
       </div>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+      {/* En pantallas chicas el botón baja debajo del texto; en grandes, todo en una línea */}
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="relative min-w-0 md:flex-1">
           <p className="text-xs font-bold uppercase tracking-widest opacity-90">{category.season?.label ?? "Temporada"}</p>
-          <h2 className="mt-2 max-w-lg text-3xl font-extrabold sm:text-4xl">{category.name}</h2>
-          <p className="mt-2 max-w-lg opacity-90">{category.description}</p>
+          <h2 className="mt-2 text-3xl font-extrabold sm:text-4xl">{category.name}</h2>
+          <p className="mt-2 opacity-90">{category.description}</p>
         </div>
         <Link
           href={`/categoria/${category.slug}`}
-          className="btn relative border border-highlight-foreground/60 px-5 py-2 text-sm hover:bg-highlight-foreground/10"
+          className="btn relative shrink-0 self-start border md:self-auto border-highlight-foreground/60 px-5 py-2 text-sm hover:bg-highlight-foreground/10"
         >
           Ver todo {category.name}
         </Link>
