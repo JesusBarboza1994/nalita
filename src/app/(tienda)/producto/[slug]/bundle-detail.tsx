@@ -222,6 +222,7 @@ export function BundleDetail({ product, categories, bundle }: { product: Product
                   colors: fullColors(p),
                   image: p.item.image,
                   position: p.position,
+                  spot: p.item.spot,
                   slots: p.item.slots,
                 })),
                 slots: size.slots,

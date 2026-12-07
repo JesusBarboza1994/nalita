@@ -294,25 +294,26 @@ const classicPack: Product = {
 };
 
 /**
- * Pack del Nacimiento: Ángel + Nacimiento + Árbol grande sobre bandeja mediana, a S/ 52 fijo.
- * El nacimiento ocupa 2 lugares, así que en este pack la bandeja mediana lleva 4 lugares.
+ * Pack del Nacimiento: Ángel + Nacimiento + Árbol grande sobre bandeja grande, a S/ 59 fijo.
+ * El nacimiento ocupa 2 lugares: las 3 piezas llenan 4 lugares de la bandeja grande.
  * Las piezas van sin recargo (extraPrice: 0): el precio del pack es el total.
  */
 const nativityPieces: BundleItemRef[] = [
-  { productSlug: "muneco-angel", extraPrice: 0 },
-  { productSlug: "nacimiento", slots: BIG_PIECES.nacimiento, extraPrice: 0 },
-  { productSlug: "arbol-navideno-grande", extraPrice: 0 },
+  // Árbol a la izquierda, nacimiento a la derecha y el ángel al medio, adelante
+  { productSlug: "arbol-navideno-grande", extraPrice: 0, spot: [-0.62, -0.2] },
+  { productSlug: "nacimiento", slots: BIG_PIECES.nacimiento, extraPrice: 0, spot: [0.5, -0.1] },
+  { productSlug: "muneco-angel", extraPrice: 0, spot: [-0.13, 0.45] },
 ];
 
 const nativityPack: Product = {
   id: "p-pack-navidad-nacimiento",
   slug: "pack-nacimiento",
   name: "Pack Nacimiento",
-  shortDescription: "Ángel, Nacimiento y Árbol grande sobre bandeja mediana.",
+  shortDescription: "Ángel, Nacimiento y Árbol grande sobre bandeja grande.",
   description:
-    "Una escena navideña completa con sentido: el Nacimiento, un Ángel tejido y el Árbol navideño grande, sobre una bandeja mediana. Ideal para armar el pesebre de la casa o regalar.",
+    "Una escena navideña completa con sentido: el Nacimiento, un Ángel tejido y el Árbol navideño grande, sobre una bandeja grande. Ideal para armar el pesebre de la casa o regalar.",
   categorySlugs: ["navidad"],
-  price: 52,
+  price: 59,
   // TODO: reemplazar por la foto real del pack armado (se puede subir desde el admin)
   images: [photo("nacimiento.png", "Pack Nacimiento: ángel, nacimiento y árbol grande con bandeja")],
   options: [],
@@ -320,11 +321,11 @@ const nativityPack: Product = {
   keywords: ["pack", "combo", "set", "nacimiento", "pesebre", "belen", "angel", "arbol", "navidad", "regalo", "bandeja"],
   bundle: {
     items: nativityPieces,
-    sizes: [{ id: "mediana", name: "Bandeja mediana", slots: 4, price: 52, base: { productSlug: TRAY, variantId: "v-bn-mediana" } }],
+    sizes: [{ id: "grande", name: "Bandeja grande", slots: 4, price: 59, base: { productSlug: TRAY, variantId: "v-bn-grande" } }],
     allowRepeats: false,
     itemLabel: packLabel,
     labelOption: trayLabel,
-    preset: { sizeId: "mediana", items: nativityPieces },
+    preset: { sizeId: "grande", items: nativityPieces },
     customizeSlug: customPack.slug,
   },
   featured: true,

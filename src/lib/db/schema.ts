@@ -120,6 +120,8 @@ export interface BundleItemRefDoc {
   variantId?: string;
   extraPrice?: number;
   slots?: number;
+  /** Lugar fijo sobre la base en la vista 3D: [x, z] de -1 a 1 */
+  spot?: [number, number];
 }
 
 export interface BundleSizeDoc {

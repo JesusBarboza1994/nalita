@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductGrid } from "@/components/product-card";
-import { SeasonBanner } from "@/components/season-banner";
+import { SeasonBanner, seasonPacks } from "@/components/season-banner";
 import { getCategories, getCategoryBySlug, getNavCategories, getProductsByCategory } from "@/lib/catalog";
 
 export async function generateStaticParams() {
@@ -21,7 +21,9 @@ export default async function CategoryPage({ params }: PageProps<"/categoria/[sl
   if (!category) notFound();
   const products = await getProductsByCategory(slug);
   const navCategory = (await getNavCategories()).find((c) => c.slug === slug);
-  const builder = products.find((p) => p.bundle && !p.bundle.preset);
+  // En temporada, los packs van como opciones dentro del banner y no en la lista
+  const packs = navCategory?.highlighted ? seasonPacks(products) : [];
+  const listed = packs.length ? products.filter((p) => !p.bundle) : products;
 
   return (
     <div className="container-page py-6 sm:py-10">
@@ -32,10 +34,7 @@ export default async function CategoryPage({ params }: PageProps<"/categoria/[sl
       {navCategory?.highlighted ? (
         <div className="mt-4">
           <h1 className="sr-only">{category.name}</h1>
-          <SeasonBanner
-            category={navCategory}
-            cta={builder ? { href: `/producto/${builder.slug}`, label: builder.name } : undefined}
-          />
+          <SeasonBanner category={navCategory} packs={packs} />
         </div>
       ) : (
         <div className="mt-4 flex items-center gap-4">
@@ -47,8 +46,8 @@ export default async function CategoryPage({ params }: PageProps<"/categoria/[sl
         </div>
       )}
       <div className="mt-8">
-        {products.length > 0 ? (
-          <ProductGrid products={products} />
+        {listed.length > 0 ? (
+          <ProductGrid products={listed} />
         ) : (
           <p className="text-muted-foreground">Pronto vamos a sumar productos a esta categoría.</p>
         )}

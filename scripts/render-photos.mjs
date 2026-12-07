@@ -8,6 +8,7 @@ import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { NodeIO } from "@gltf-transform/core";
 import { applyMatrix, read3mf } from "./lib/3mf.mjs";
+import { centerRing } from "./lib/esferas.mjs";
 import { renderPhoto } from "./lib/render.mjs";
 
 const root = join(dirname(new URL(import.meta.url).pathname), "..");
@@ -180,12 +181,12 @@ const jobs = [
         const meshes = pieces
           .filter((p) => p.key.startsWith(`${object}:`))
           .map((p) => {
-            const pos = new Float32Array(p.mesh.positions.length);
-            for (let i = 0; i < pos.length; i += 3) {
-              const [x, y, z] = applyMatrix(p.transform, p.mesh.positions[i], p.mesh.positions[i + 1], p.mesh.positions[i + 2]);
-              pos.set([x, -z, y], i);
-            }
-            return { positions: pos, indices: p.mesh.indices, color: rgb(HEX[p.extruder === 1 ? "blanco" : "rojo"]) };
+            const plate = [];
+            for (let i = 0; i < p.mesh.positions.length; i += 3) plate.push(...applyMatrix(p.transform, p.mesh.positions[i], p.mesh.positions[i + 1], p.mesh.positions[i + 2]));
+            const { positions, indices } = centerRing(object, plate, p.mesh.indices);
+            const pos = new Float32Array(positions.length);
+            for (let i = 0; i < pos.length; i += 3) pos.set([positions[i], -positions[i + 2], positions[i + 1]], i);
+            return { positions: pos, indices, color: rgb(HEX[p.extruder === 1 ? "blanco" : "rojo"]) };
           });
         await shot(meshes, out(slug, `${slug}.webp`), { azimuth: 0, elevation: 4 });
         await shot(meshes, out(slug, `${slug}-lado.webp`), { azimuth: 30, elevation: 14 });

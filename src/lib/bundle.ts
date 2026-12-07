@@ -36,7 +36,7 @@ export function resolveBundle(product: Product, catalog: Product[]): ResolvedBun
     if (!item) return undefined;
     const slots = Math.max(1, ref.slots ?? 1);
     const auto = bundle.includedItemPrice !== undefined ? Math.max(0, item.price - bundle.includedItemPrice * slots) : 0;
-    return { ...item, slots, extraPrice: ref.extraPrice ?? auto };
+    return { ...item, slots, extraPrice: ref.extraPrice ?? auto, ...(ref.spot ? { spot: ref.spot } : {}) };
   };
 
   const items = bundle.items.map(resolveItem).filter((i): i is ResolvedBundleItem => !!i);

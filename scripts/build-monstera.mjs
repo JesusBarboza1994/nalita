@@ -3,7 +3,7 @@
 // models-src/generated/monstera_armada.glb, con un nodo por grupo de color.
 //
 // El .3mf trae las piezas acostadas para imprimir: maceta, tapa (tierra),
-// 2 tallos con rama (cada punta tiene una cabeza para el imán) y una hoja con
+// 2 tallos con rama (cada punta tiene una cabeza para el imán; van 3 tallos = 6 hojas) y una hoja con
 // venas incrustadas. Este script clava los tallos en la tapa, los inclina hacia
 // afuera y pega una hoja en cada cabeza, perpendicular a la punta del tallo
 // (como queda con el imán).
@@ -27,10 +27,9 @@ const OUT = join(root, "models-src/generated/monstera_armada.glb");
  * giro de la curva (+1 / -1: hacia qué lado se curva el tallo).
  */
 const STEMS = [
-  { type: "A", azimuth: 225, lean: 20, radius: 10, side: 1 },
-  { type: "B", azimuth: 315, lean: 22, radius: 10, side: 1 },
-  { type: "A", azimuth: 45, lean: 16, radius: 9, side: 1 },
-  { type: "B", azimuth: 135, lean: 18, radius: 9, side: 1 },
+  { type: "A", azimuth: 210, lean: 20, radius: 10, side: 1 },
+  { type: "B", azimuth: 330, lean: 22, radius: 10, side: 1 },
+  { type: "A", azimuth: 90, lean: 17, radius: 9, side: 1 },
 ];
 /**
  * Inclinación mínima de cada hoja respecto del piso (grados). La unión con imán
@@ -38,7 +37,7 @@ const STEMS = [
  */
 const MIN_LEAF_TILT = 60;
 /** Hojas que van con el color "oscuro" (el resto, "claro"), en orden de aparición */
-const DARK_LEAVES = new Set([0, 3, 4, 7]);
+const DARK_LEAVES = new Set([0, 3, 4]);
 /** Punto de la hoja donde va el imán (cara trasera, sobre la vena central) */
 const LEAF_ANCHOR = [0, 24, 1.3];
 /** De la muesca hacia la punta de la hoja */

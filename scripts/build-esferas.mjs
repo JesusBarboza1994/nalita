@@ -11,6 +11,7 @@ import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { Document, NodeIO } from "@gltf-transform/core";
 import { applyMatrix, read3mf } from "./lib/3mf.mjs";
+import { centerRing } from "./lib/esferas.mjs";
 
 const root = join(dirname(new URL(import.meta.url).pathname), "..");
 const SRC = join(root, "models-src/Esfera mascota huella Bruce.3mf");
@@ -57,10 +58,11 @@ for (const o of ORNAMENTS) {
   let removed = 0;
   let filled = 0;
   for (const p of pieces.filter((x) => x.key.startsWith(`${o.object}:`))) {
-    const positions = [];
-    for (let i = 0; i < p.mesh.positions.length; i += 3) positions.push(...applyMatrix(p.transform, p.mesh.positions[i], p.mesh.positions[i + 1], p.mesh.positions[i + 2]));
+    const plate = [];
+    for (let i = 0; i < p.mesh.positions.length; i += 3) plate.push(...applyMatrix(p.transform, p.mesh.positions[i], p.mesh.positions[i + 1], p.mesh.positions[i + 2]));
+    const { positions, indices } = centerRing(o.object, plate, p.mesh.indices);
     const keep = [];
-    for (const comp of components(positions, p.mesh.indices)) {
+    for (const comp of components(positions, indices)) {
       const xs = comp.map((v) => positions[v * 3]);
       const ys = comp.map((v) => positions[v * 3 + 1]);
       const inside =
