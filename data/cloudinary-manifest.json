@@ -1,6 +1,6 @@
 {
   "cloudName": "dsa9ilhxg",
-  "generatedAt": "2026-12-07T21:27:41.403Z",
+  "generatedAt": "2026-12-07T21:41:59.859Z",
   "assets": [
     {
       "path": "public/products/monstera-posavasos/monstera-frente.webp",
@@ -393,10 +393,10 @@
       "kind": "model",
       "resourceType": "raw",
       "publicId": "nalita3d/navidad/esfera-mascota-gato/esfera-gato.glb",
-      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/raw/upload/v1796430356/nalita3d/navidad/esfera-mascota-gato/esfera-gato.glb",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/raw/upload/v1796679719/nalita3d/navidad/esfera-mascota-gato/esfera-gato.glb",
       "format": "glb",
-      "bytes": 33396,
-      "version": 1796430356
+      "bytes": 34056,
+      "version": 1796679719
     },
     {
       "path": "public/products/esfera-mascota-gato/esfera-mascota-gato.webp",
@@ -405,12 +405,12 @@
       "kind": "image",
       "resourceType": "image",
       "publicId": "nalita3d/navidad/esfera-mascota-gato/esfera-mascota-gato",
-      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796429630/nalita3d/navidad/esfera-mascota-gato/esfera-mascota-gato.webp",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796679719/nalita3d/navidad/esfera-mascota-gato/esfera-mascota-gato.webp",
       "format": "webp",
-      "bytes": 21896,
+      "bytes": 21890,
       "width": 1000,
       "height": 1000,
-      "version": 1796429630
+      "version": 1796679719
     },
     {
       "path": "public/products/esfera-mascota-gato/esfera-mascota-gato-lado.webp",
@@ -419,12 +419,12 @@
       "kind": "image",
       "resourceType": "image",
       "publicId": "nalita3d/navidad/esfera-mascota-gato/esfera-mascota-gato-lado",
-      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796429630/nalita3d/navidad/esfera-mascota-gato/esfera-mascota-gato-lado.webp",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796679719/nalita3d/navidad/esfera-mascota-gato/esfera-mascota-gato-lado.webp",
       "format": "webp",
-      "bytes": 23500,
+      "bytes": 23620,
       "width": 1000,
       "height": 1000,
-      "version": 1796429630
+      "version": 1796679719
     },
     {
       "path": "public/models/esfera-huella.glb",
