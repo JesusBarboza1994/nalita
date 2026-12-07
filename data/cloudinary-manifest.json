@@ -1,6 +1,6 @@
 {
   "cloudName": "dsa9ilhxg",
-  "generatedAt": "2026-12-05T00:38:29.713Z",
+  "generatedAt": "2026-12-05T00:44:14.642Z",
   "assets": [
     {
       "path": "public/products/monstera-posavasos/monstera-frente.webp",
@@ -223,12 +223,12 @@
       "kind": "image",
       "resourceType": "image",
       "publicId": "nalita3d/lamparas/lampara-ola/lampara-ola",
-      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796431110/nalita3d/lamparas/lampara-ola/lampara-ola.webp",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796431455/nalita3d/lamparas/lampara-ola/lampara-ola.webp",
       "format": "webp",
-      "bytes": 17500,
+      "bytes": 17926,
       "width": 1000,
       "height": 1000,
-      "version": 1796431110
+      "version": 1796431455
     },
     {
       "path": "public/products/lampara-ola/lampara-ola-encendida.webp",
@@ -237,12 +237,12 @@
       "kind": "image",
       "resourceType": "image",
       "publicId": "nalita3d/lamparas/lampara-ola/lampara-ola-encendida",
-      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796429793/nalita3d/lamparas/lampara-ola/lampara-ola-encendida.webp",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796431455/nalita3d/lamparas/lampara-ola/lampara-ola-encendida.webp",
       "format": "webp",
-      "bytes": 8558,
+      "bytes": 9242,
       "width": 1000,
       "height": 1000,
-      "version": 1796429793
+      "version": 1796431455
     },
     {
       "path": "public/models/lampara-ola.glb",

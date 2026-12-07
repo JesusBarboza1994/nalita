@@ -2,6 +2,7 @@ import "server-only";
 import { createHmac, scryptSync, timingSafeEqual } from "node:crypto";
 import { ObjectId } from "mongodb";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { collections } from "@/lib/db/mongo";
 
@@ -73,6 +74,9 @@ export interface Admin {
 
 /** Admin logueado, o null */
 export async function getAdmin(): Promise<Admin | null> {
+  // La sesión se valida siempre al momento del request (vence con Date.now()):
+  // sin esto, el prerender del shell del admin falla con "blocking-prerender-current-time"
+  await connection();
   const data = decode((await cookies()).get(SESSION_COOKIE)?.value);
   if (!data || !ObjectId.isValid(data.uid)) return null;
   const { users } = await collections();
