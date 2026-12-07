@@ -1,6 +1,6 @@
 {
   "cloudName": "dsa9ilhxg",
-  "generatedAt": "2026-12-05T00:44:14.642Z",
+  "generatedAt": "2026-12-07T21:27:41.403Z",
   "assets": [
     {
       "path": "public/products/monstera-posavasos/monstera-frente.webp",
@@ -9,12 +9,12 @@
       "kind": "image",
       "resourceType": "image",
       "publicId": "nalita3d/decoracion/monstera-posavasos/monstera-frente",
-      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796431109/nalita3d/decoracion/monstera-posavasos/monstera-frente.webp",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796678860/nalita3d/decoracion/monstera-posavasos/monstera-frente.webp",
       "format": "webp",
-      "bytes": 52564,
+      "bytes": 51590,
       "width": 1000,
       "height": 1000,
-      "version": 1796431109
+      "version": 1796678860
     },
     {
       "path": "public/products/monstera-posavasos/monstera-lado.webp",
@@ -23,12 +23,12 @@
       "kind": "image",
       "resourceType": "image",
       "publicId": "nalita3d/decoracion/monstera-posavasos/monstera-lado",
-      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796431109/nalita3d/decoracion/monstera-posavasos/monstera-lado.webp",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/image/upload/v1796678860/nalita3d/decoracion/monstera-posavasos/monstera-lado.webp",
       "format": "webp",
-      "bytes": 53488,
+      "bytes": 41988,
       "width": 1000,
       "height": 1000,
-      "version": 1796431109
+      "version": 1796678860
     },
     {
       "path": "public/models/monstera.glb",
@@ -37,10 +37,10 @@
       "kind": "model",
       "resourceType": "raw",
       "publicId": "nalita3d/decoracion/monstera-posavasos/monstera.glb",
-      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/raw/upload/v1796425797/nalita3d/decoracion/monstera-posavasos/monstera.glb",
+      "secureUrl": "https://res.cloudinary.com/dsa9ilhxg/raw/upload/v1796678861/nalita3d/decoracion/monstera-posavasos/monstera.glb",
       "format": "glb",
-      "bytes": 421468,
-      "version": 1796425797
+      "bytes": 416176,
+      "version": 1796678861
     },
     {
       "path": "public/products/capibara-espiral/capibara-abierto.webp",

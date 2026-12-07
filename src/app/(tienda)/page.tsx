@@ -2,12 +2,11 @@ import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { CashIcon, SparkIcon, TruckIcon, WhatsAppIcon } from "@/components/icons";
 import { ProductGrid } from "@/components/product-card";
-import { SeasonBanner } from "@/components/season-banner";
+import { SeasonBanner, seasonPacks } from "@/components/season-banner";
 import { getFeaturedProducts, getNavCategories, getProducts, getProductsByCategory } from "@/lib/catalog";
 
 export default async function HomePage() {
   const [categories, featured, all] = await Promise.all([getNavCategories(), getFeaturedProducts(), getProducts()]);
-  const newest = all.filter((p) => p.isNew).slice(0, 4);
 
   // Categorías en temporada (ej. Navidad oct-dic): banner + sus productos al inicio
   const seasonal = await Promise.all(
@@ -15,12 +14,14 @@ export default async function HomePage() {
       .filter((c) => c.highlighted)
       .map(async (category) => {
         const products = await getProductsByCategory(category.slug);
-        const builder = products.find((p) => p.bundle && !p.bundle.preset);
-        return { category, products: products.slice(0, 4), builder };
+        // Los packs van dentro del banner; debajo, el resto de productos
+        return { category, packs: seasonPacks(products), products: products.filter((p) => !p.bundle).slice(0, 4) };
       }),
   );
-  const seasonalSlugs = new Set(seasonal.flatMap((s) => s.products.map((p) => p.slug)));
+  const seasonalSlugs = new Set(seasonal.flatMap((s) => [...s.packs, ...s.products].map((p) => p.slug)));
   const featuredRest = featured.filter((p) => !seasonalSlugs.has(p.slug));
+  // Los packs de temporada ya están en el banner
+  const newest = all.filter((p) => p.isNew && !seasonalSlugs.has(p.slug)).slice(0, 4);
 
   return (
     <>
@@ -70,12 +71,9 @@ export default async function HomePage() {
       </section>
 
       {/* Temporada destacada */}
-      {seasonal.map(({ category, products, builder }) => (
+      {seasonal.map(({ category, packs, products }) => (
         <section key={category.id} className="container-page mt-10 sm:mt-16">
-          <SeasonBanner
-            category={category}
-            cta={builder ? { href: `/producto/${builder.slug}`, label: builder.name } : undefined}
-          />
+          <SeasonBanner category={category} packs={packs} />
           <div className="mt-5">
             <ProductGrid products={products} />
           </div>

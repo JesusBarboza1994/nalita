@@ -194,6 +194,11 @@ export interface BundleItemRef extends ProductRef {
    * por 2 (ej. el nacimiento). El recargo automático descuenta lo incluido por cada lugar.
    */
   slots?: number;
+  /**
+   * Lugar fijo sobre la base en la vista 3D (packs prearmados): [x, z] relativo a la base,
+   * x de -1 (izquierda) a 1 (derecha) y z de -1 (atrás) a 1 (adelante). Sin valor se acomoda sola.
+   */
+  spot?: [number, number];
 }
 
 /** Un tamaño/formato del pack: cuántas unidades lleva y cuánto cuesta */
@@ -294,6 +299,8 @@ export interface ResolvedBundleItem {
   /** Lugares que ocupa en el pack */
   slots: number;
   model3d?: Model3D;
+  /** Lugar fijo sobre la base (ver BundleItemRef.spot) */
+  spot?: [number, number];
 }
 
 export interface ResolvedBundleSize extends Omit<BundleSize, "base"> {

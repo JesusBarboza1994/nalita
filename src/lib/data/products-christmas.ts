@@ -299,9 +299,10 @@ const classicPack: Product = {
  * Las piezas van sin recargo (extraPrice: 0): el precio del pack es el total.
  */
 const nativityPieces: BundleItemRef[] = [
-  { productSlug: "muneco-angel", extraPrice: 0 },
-  { productSlug: "nacimiento", slots: BIG_PIECES.nacimiento, extraPrice: 0 },
-  { productSlug: "arbol-navideno-grande", extraPrice: 0 },
+  // Árbol a la izquierda, nacimiento a la derecha y el ángel al medio, adelante
+  { productSlug: "arbol-navideno-grande", extraPrice: 0, spot: [-0.62, -0.2] },
+  { productSlug: "nacimiento", slots: BIG_PIECES.nacimiento, extraPrice: 0, spot: [0.5, -0.1] },
+  { productSlug: "muneco-angel", extraPrice: 0, spot: [-0.13, 0.45] },
 ];
 
 const nativityPack: Product = {

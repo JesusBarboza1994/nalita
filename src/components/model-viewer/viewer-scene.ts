@@ -21,6 +21,8 @@ export interface ViewerPiece {
   image?: ProductImage;
   /** Posición [x, z] en metros sobre la base. Si no se indica, se acomoda sola */
   position?: [number, number];
+  /** Lugar sugerido relativo a la base: [x, z] de -1 a 1 (izquierda→derecha, atrás→adelante) */
+  spot?: [number, number];
   /** Lugares que ocupa sobre la base (ej. el nacimiento ocupa 2). Por defecto 1 */
   slots?: number;
 }
@@ -545,7 +547,12 @@ export class ViewerScene {
 
       for (let i = 0; i < slots; i++) {
         const piece = pieces[i];
-        const wanted = spec.pieces[i]?.position ?? layout[i] ?? [0, 0];
+        const spot = spec.pieces[i]?.spot;
+        const wanted =
+          spec.pieces[i]?.position ??
+          (spot && shape ? ([shape.cx + spot[0] * shape.hx, shape.cz + spot[1] * shape.hz] as [number, number]) : undefined) ??
+          layout[i] ??
+          [0, 0];
         const [x, z] = shape ? clampToBase(wanted[0], wanted[1], shape, footprints[i]) : [0, 0];
         const y = this.surfaceY(base, x, z);
         if (piece?.object) {
