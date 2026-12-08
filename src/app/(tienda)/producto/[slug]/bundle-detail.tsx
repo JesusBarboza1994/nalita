@@ -14,7 +14,7 @@ import { formatPrice } from "@/lib/format";
 import { colorsSummary, defaultColors, describeColors, editableParts } from "@/lib/model3d";
 import type { Category, LabelValue, PartColors, Product, ResolvedBundle, ResolvedBundleItem, ResolvedBundleSize } from "@/lib/types";
 import { Gallery } from "./product-detail";
-import { AddedToCartLink, CashOnDeliveryNote, MobileBuyBar, ProductHeader, QuantityStepper, WhatsAppInquiry } from "./purchase-parts";
+import { AddedToCartLink, OrderNote, MobileBuyBar, ProductHeader, QuantityStepper, WhatsAppInquiry } from "./purchase-parts";
 
 /** Una unidad elegida dentro del pack, con sus colores propios */
 interface Pick {
@@ -185,7 +185,7 @@ export function BundleDetail({ product, categories, bundle }: { product: Product
     : labelMissing
       ? "Escribe el texto de la etiqueta"
       : added
-        ? "¡Agregado! ✓"
+        ? "Agregado al carrito"
         : "Agregar al carrito";
 
   const inquiryDetail = [
@@ -381,7 +381,7 @@ export function BundleDetail({ product, categories, bundle }: { product: Product
         {/* Colores */}
         {colorTargets.length > 0 && target && targetColors && (
           <div className="rounded-brand border border-border bg-surface p-4">
-            <p className="text-sm font-semibold">{preset ? "🎨 Personaliza los colores" : `${labelOption ? 4 : 3}. Personaliza los colores (opcional)`}</p>
+            <p className="text-sm font-semibold">{preset ? "Elige los colores" : `${labelOption ? 4 : 3}. Personaliza los colores (opcional)`}</p>
             <p className="text-xs text-muted-foreground">Elige qué pieza editar (también puedes tocarla en la vista 3D).</p>
             <div className="mt-3 flex flex-wrap gap-1.5">
               {colorTargets.map((t) => (
@@ -390,7 +390,7 @@ export function BundleDetail({ product, categories, bundle }: { product: Product
                   type="button"
                   onClick={() => setEditing(t.key)}
                   aria-pressed={t.key === target.key}
-                  className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                  className={`rounded-md border px-3 py-1 text-xs font-medium transition-colors ${
                     t.key === target.key ? "border-primary bg-primary/10 text-primary" : "border-border hover:bg-muted"
                   }`}
                 >
@@ -414,7 +414,7 @@ export function BundleDetail({ product, categories, bundle }: { product: Product
 
         <AddedToCartLink show={added} />
         <WhatsAppInquiry productName={product.name} detail={inquiryDetail} />
-        <CashOnDeliveryNote />
+        <OrderNote leadTimeDays={product.leadTimeDays} />
       </div>
 
       <MobileBuyBar
@@ -463,7 +463,7 @@ function PackPreview({
               <button type="button" onClick={() => editable && onSelect(pick.uid)} className={`block w-full ${span > 1 ? "h-full" : ""}`} aria-label={pick.item.name}>
                 <ProductImage image={pick.item.image} sizes={span > 1 ? "240px" : "120px"} className={span > 1 ? "h-full aspect-auto!" : undefined} />
               </button>
-              {editable && <span className="absolute bottom-1 left-1 rounded-full bg-surface/90 px-1.5 text-[10px]">🎨</span>}
+              
               <button
                 type="button"
                 onClick={() => onRemove(pick.uid)}

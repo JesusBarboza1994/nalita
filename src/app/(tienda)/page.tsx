@@ -1,123 +1,89 @@
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
-import { CashIcon, SparkIcon, TruckIcon, WhatsAppIcon } from "@/components/icons";
+import { ProductImage } from "@/components/product-image";
 import { ProductGrid } from "@/components/product-card";
 import { SeasonBanner, seasonPacks } from "@/components/season-banner";
 import { getFeaturedProducts, getNavCategories, getProducts, getProductsByCategory } from "@/lib/catalog";
 
+const STEPS = [
+  { title: "Haces tu pedido en la web", text: "Eliges el producto, los colores y la cantidad." },
+  { title: "Te escribimos por WhatsApp", text: "Confirmamos tu pedido y te decimos cuándo estará listo." },
+  { title: "Te lo llevamos", text: "Acordamos el día, la zona de entrega y el pago." },
+];
+
 export default async function HomePage() {
   const [categories, featured, all] = await Promise.all([getNavCategories(), getFeaturedProducts(), getProducts()]);
 
-  // Categorías en temporada (ej. Navidad oct-dic): banner + sus productos al inicio
+  // Categorías en temporada (ej. Navidad oct-dic): bloque con sus packs
   const seasonal = await Promise.all(
     categories
       .filter((c) => c.highlighted)
-      .map(async (category) => {
-        const products = await getProductsByCategory(category.slug);
-        // Los packs van dentro del banner; debajo, el resto de productos
-        return { category, packs: seasonPacks(products), products: products.filter((p) => !p.bundle).slice(0, 4) };
-      }),
+      .map(async (category) => ({ category, packs: seasonPacks(await getProductsByCategory(category.slug)) })),
   );
-  const seasonalSlugs = new Set(seasonal.flatMap((s) => [...s.packs, ...s.products].map((p) => p.slug)));
-  const featuredRest = featured.filter((p) => !seasonalSlugs.has(p.slug));
-  // Los packs de temporada ya están en el banner
-  const newest = all.filter((p) => p.isNew && !seasonalSlugs.has(p.slug)).slice(0, 4);
+  const inSeasonBlock = new Set(seasonal.flatMap((s) => s.packs.map((p) => p.slug)));
+
+  // Productos: primero los nuevos, después los destacados; sin los packs que ya están en el bloque
+  const featuredSlugs = new Set(featured.map((p) => p.slug));
+  const products = all
+    .filter((p) => !inSeasonBlock.has(p.slug) && (p.isNew || featuredSlugs.has(p.slug)))
+    .sort((a, b) => Number(!!b.isNew) - Number(!!a.isNew))
+    .slice(0, 8);
+
+  const photoProduct = all.find((p) => p.slug === siteConfig.homePhotoSlug) ?? featured[0];
 
   return (
     <>
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-primary/15 via-background to-secondary/15">
-        <div className="container-page grid items-center gap-10 py-10 sm:py-24 md:grid-cols-2">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-xs font-semibold text-primary shadow-sm">
-              <SparkIcon width={14} height={14} /> Hecho a pedido, capa por capa
-            </span>
-            <h1 className="mt-4 text-[2rem] font-extrabold leading-tight tracking-tight sm:text-5xl">
-              Objetos impresos en 3D que <span className="text-primary">alegran</span> tus espacios
+      {/* Presentación */}
+      <section className="border-b border-border">
+        <div className="container-page grid items-center gap-8 py-8 md:grid-cols-2 md:gap-12 md:py-14">
+          <div className="order-2 flex flex-col gap-4 md:order-1">
+            <h1 className="max-w-[20ch] text-3xl font-semibold leading-tight tracking-tight text-balance sm:text-4xl">
+              Hacemos piezas impresas en 3D, a pedido y en tus colores
             </h1>
-            <p className="mt-4 max-w-md text-base text-muted-foreground sm:text-lg">{siteConfig.description}</p>
-            <div className="mt-6 flex gap-3 sm:mt-8">
-              <Link href="/productos" className="btn-primary flex-1 px-7 py-3 text-base sm:flex-none">Ver catálogo</Link>
-              <Link href="/categoria/llaveros" className="btn-outline flex-1 px-7 py-3 text-base sm:flex-none">Personalizados</Link>
+            <p className="max-w-[46ch] text-base text-muted-foreground sm:text-lg">
+              Figuras, lámparas, macetas y adornos. Imprimimos cada pedido cuando lo haces y te escribimos por WhatsApp
+              para coordinar la entrega.
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-5">
+              <Link href="/productos" className="btn-primary px-6 py-3 text-[15px]">Ver productos</Link>
+              <a href="#como-pedir" className="font-medium underline underline-offset-4 hover:text-primary">Cómo pedir</a>
             </div>
           </div>
-          <div className="relative hidden aspect-square md:block">
-            <div className="absolute inset-8 rotate-6 rounded-[3rem] bg-primary/25" />
-            <div className="absolute inset-8 -rotate-3 rounded-[3rem] bg-secondary/25" />
-            <div className="absolute inset-8 flex items-center justify-center rounded-[3rem] bg-surface text-8xl shadow-xl">
-              🪴🐉💡
-            </div>
-          </div>
+          {photoProduct && (
+            <Link href={`/producto/${photoProduct.slug}`} className="order-1 overflow-hidden rounded-brand md:order-2">
+              <ProductImage image={photoProduct.images[0]} priority sizes="(min-width: 768px) 50vw, 100vw" />
+            </Link>
+          )}
         </div>
       </section>
 
-      {/* Beneficios */}
-      <section className="container-page -mt-6 grid grid-cols-3 gap-2 sm:gap-3">
-        {[
-          { icon: CashIcon, title: "Pago contra entrega", text: "Pagas cuando recibes tu pedido." },
-          { icon: WhatsAppIcon, title: "Atención por WhatsApp", text: "Confirmamos cada pedido contigo." },
-          { icon: TruckIcon, title: "Envíos coordinados", text: "Acordamos día y zona de entrega." },
-        ].map(({ icon: Icon, title, text }) => (
-          <div key={title} className="flex flex-col items-center gap-1.5 rounded-brand border border-border bg-surface p-3 text-center shadow-sm sm:flex-row sm:gap-3 sm:p-4 sm:text-left">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <Icon />
-            </span>
-            <div>
-              <p className="text-xs font-semibold leading-tight sm:text-sm">{title}</p>
-              <p className="hidden text-xs text-muted-foreground sm:block">{text}</p>
-            </div>
-          </div>
-        ))}
-      </section>
-
-      {/* Temporada destacada */}
-      {seasonal.map(({ category, packs, products }) => (
-        <section key={category.id} className="container-page mt-10 sm:mt-16">
+      {seasonal.map(({ category, packs }) => (
+        <section key={category.id} className="container-page mt-10 sm:mt-14">
           <SeasonBanner category={category} packs={packs} />
-          <div className="mt-5">
-            <ProductGrid products={products} />
-          </div>
         </section>
       ))}
 
-      {/* Categorías */}
-      <section className="container-page mt-10 sm:mt-16">
-        <h2 className="text-2xl font-bold">Categorías</h2>
-        <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 no-scrollbar sm:mx-0 sm:mt-5 sm:grid sm:grid-cols-3 sm:gap-3 sm:overflow-visible sm:px-0 lg:grid-cols-6">
-          {categories.map((c) => (
-            <Link
-              key={c.id}
-              href={`/categoria/${c.slug}`}
-              className={`flex w-24 shrink-0 flex-col items-center gap-1.5 rounded-brand border bg-surface p-3 text-center transition hover:border-primary hover:bg-primary/5 sm:w-auto sm:gap-2 sm:p-5 ${
-                c.highlighted ? "border-highlight/40" : "border-border"
-              }`}
-            >
-              <span className="text-3xl sm:text-4xl">{c.icon}</span>
-              <span className="text-xs font-semibold sm:text-sm">{c.name}</span>
-            </Link>
+      {products.length > 0 && (
+        <section className="container-page mt-12 sm:mt-16">
+          <div className="mb-5 flex items-baseline justify-between gap-4">
+            <h2 className="text-xl font-semibold sm:text-2xl">Nuevos en la tienda</h2>
+            <Link href="/productos" className="text-sm font-medium underline underline-offset-4 hover:text-primary">Ver todo</Link>
+          </div>
+          <ProductGrid products={products} />
+        </section>
+      )}
+
+      {/* Cómo pedir */}
+      <section id="como-pedir" className="container-page mt-14 scroll-mt-32 sm:mt-20">
+        <div className="grid gap-6 border-t border-border pt-8 sm:grid-cols-3">
+          {STEPS.map((s) => (
+            <div key={s.title}>
+              <h3 className="font-semibold">{s.title}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{s.text}</p>
+            </div>
           ))}
         </div>
       </section>
-
-      {/* Destacados */}
-      <section className="container-page mt-10 sm:mt-16">
-        <div className="flex items-end justify-between">
-          <h2 className="text-2xl font-bold">Destacados</h2>
-          <Link href="/productos" className="text-sm font-semibold text-primary hover:underline">Ver todo →</Link>
-        </div>
-        <div className="mt-5">
-          <ProductGrid products={featuredRest} />
-        </div>
-      </section>
-
-      {newest.length > 0 && (
-        <section className="container-page mt-10 sm:mt-16">
-          <h2 className="text-2xl font-bold">Novedades</h2>
-          <div className="mt-5">
-            <ProductGrid products={newest} />
-          </div>
-        </section>
-      )}
     </>
   );
 }

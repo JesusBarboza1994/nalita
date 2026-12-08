@@ -19,7 +19,7 @@ export function buildOrderMessage(orderCode: string, items: CartItem[], customer
     ]),
     ``,
     `*Total productos: ${formatPrice(total)}*`,
-    `💵 Pago: contra entrega`,
+    `💵 Pago: por coordinar`,
     ``,
     `📦 *Datos de entrega*`,
     `Nombre: ${customer.name}`,

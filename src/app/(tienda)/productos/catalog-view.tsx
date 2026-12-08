@@ -54,7 +54,7 @@ export function CatalogView({ products, categories, seasons = [] }: { products: 
   return (
     <>
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold sm:text-3xl">{q ? `Resultados para “${q}”` : "Catálogo"}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">{q ? `Resultados para “${q}”` : "Todos los productos"}</h1>
         <p className="text-sm text-muted-foreground">
           {results.length} {results.length === 1 ? "producto" : "productos"}
         </p>
@@ -100,8 +100,7 @@ export function CatalogView({ products, categories, seasons = [] }: { products: 
           <ProductGrid products={results} />
         ) : (
           <div className="rounded-brand border border-dashed border-border p-12 text-center">
-            <p className="text-4xl">🔍</p>
-            <p className="mt-3 font-semibold">No encontramos productos</p>
+            <p className="font-semibold">No encontramos productos</p>
             <p className="mt-1 text-sm text-muted-foreground">Prueba con otras palabras o quita los filtros.</p>
           </div>
         )}
@@ -114,8 +113,9 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
   return (
     <button
       onClick={onClick}
-      className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
-        active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface hover:bg-muted"
+      aria-pressed={active}
+      className={`shrink-0 rounded-md border px-3 py-1.5 text-sm transition-colors ${
+        active ? "border-foreground bg-foreground text-background" : "border-border bg-surface hover:border-foreground/40"
       }`}
     >
       {children}
