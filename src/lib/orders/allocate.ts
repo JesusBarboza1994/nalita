@@ -1,6 +1,5 @@
 import "server-only";
 import type { ClientSession, ObjectId } from "mongodb";
-import { availableStock } from "@/lib/db/catalog-map";
 import { collections } from "@/lib/db/mongo";
 import type { OrderDoc, OrderStatus, ProductDoc, StockMovementDoc } from "@/lib/db/schema";
 import { colorKey, stockTarget } from "@/lib/stock-colors";
@@ -119,8 +118,11 @@ export async function rebalanceStock(
     const variant = bySlug.get(slug)!.variants.find((v) => v.id === variantId);
     const stock = key ? variant?.colorStock?.find((c) => c.key === key)?.stock : variant?.stock;
     if (!stock) continue;
-    // Lo libre + lo que ya reservaron estos pedidos en espera
-    let pool = Math.max(0, availableStock(stock)) + slots.reduce((s, x) => s + x.fromStock, 0);
+    // Lo físico menos lo apartado por pedidos que no se reparten (ej. "listo"). Si el
+    // stock bajó (conteo, pieza rota) el pool queda menor a lo reservado y los pedidos
+    // de menor prioridad devuelven sus piezas y vuelven a "a producir".
+    const reservedBySlots = slots.reduce((s, x) => s + x.fromStock, 0);
+    let pool = Math.max(0, stock.onHand - (stock.reserved - reservedBySlots));
 
     slots.sort(
       (a, b) =>

@@ -277,10 +277,6 @@ export async function moveStock(_: ActionState, form: FormData): Promise<ActionS
   const stock = ck ? variant?.colorStock?.find((c) => c.key === ck)?.stock : variant?.stock;
   if (!product || !variant || !stock) return { error: "Variante no encontrada" };
 
-  // Lo reservado ya está apartado para pedidos: el conteo no puede quedar por debajo
-  if (type === "ajuste" && qty < stock.reserved) {
-    return { error: `Hay ${stock.reserved} reservada(s) para pedidos: el conteo no puede ser menor. Cancela o despacha esos pedidos primero.` };
-  }
   const delta = type === "ingreso" ? qty : qty - stock.onHand;
   if (delta === 0) return { ok: "Sin cambios" };
   const now = new Date();
@@ -289,13 +285,7 @@ export async function moveStock(_: ActionState, form: FormData): Promise<ActionS
     ? { id: variantId, colorStock: { $elemMatch: { key: ck, "stock.onHand": stock.onHand } } }
     : { id: variantId, "stock.onHand": stock.onHand };
   const target = stockTarget(variantId, ck);
-  const r = await products.updateOne(
-    { slug, variants: { $elemMatch: match } },
-    { $inc: { [`${target.path}.onHand`]: delta }, $set: { updatedAt: now } },
-    { arrayFilters: target.arrayFilters },
-  );
-  if (!r.modifiedCount) return { error: "El stock cambió mientras tanto. Recarga e intenta de nuevo." };
-  await stockMovements.insertOne({
+  const movement = {
     productSlug: slug,
     variantId,
     ...(ck ? { colorKey: ck } : {}),
@@ -304,10 +294,56 @@ export async function moveStock(_: ActionState, form: FormData): Promise<ActionS
     note,
     by: admin.email,
     at: now,
-  });
-  const assignedNote = delta > 0 ? await allocate(slug, admin.email, type === "ingreso" ? "ingreso de stock" : "ajuste de stock") : "";
-  changed();
-  return { ok: (type === "ingreso" ? `+${qty} en almacén` : `Stock ajustado (${delta > 0 ? "+" : ""}${delta})`) + assignedNote };
+  };
+  const done = (assignedNote: string) => {
+    changed();
+    return { ok: (type === "ingreso" ? `+${qty} en almacén` : `Stock ajustado (${delta > 0 ? "+" : ""}${delta})`) + assignedNote };
+  };
+
+  if (delta > 0) {
+    const r = await products.updateOne(
+      { slug, variants: { $elemMatch: match } },
+      { $inc: { [`${target.path}.onHand`]: delta }, $set: { updatedAt: now } },
+      { arrayFilters: target.arrayFilters },
+    );
+    if (!r.modifiedCount) return { error: "El stock cambió mientras tanto. Recarga e intenta de nuevo." };
+    await stockMovements.insertOne(movement);
+    return done(await allocate(slug, admin.email, type === "ingreso" ? "ingreso de stock" : "ajuste de stock"));
+  }
+
+  // Bajó el stock: en la misma transacción, los pedidos en espera que tenían esas piezas
+  // reservadas las devuelven (primero los de entrega más lejana) y vuelven a "a producir".
+  // Sólo se rechaza si lo que falta está apartado por pedidos ya armados ("listo").
+  const client = await clientPromise;
+  const db = await collections();
+  const session = client.startSession();
+  let changes: Rebalanced[] = [];
+  try {
+    await session.withTransaction(async () => {
+      const r = await db.products.updateOne(
+        { slug, variants: { $elemMatch: match } },
+        { $inc: { [`${target.path}.onHand`]: delta }, $set: { updatedAt: now } },
+        { arrayFilters: target.arrayFilters, session },
+      );
+      if (!r.modifiedCount) throw new StatusError("El stock cambió mientras tanto. Recarga e intenta de nuevo.");
+      await db.stockMovements.insertOne(movement, { session });
+      changes = await rebalanceStock(db, session, admin.email, [slug], "baja de stock en almacén");
+      const after = await db.products.findOne({ slug }, { session });
+      const v = after?.variants.find((x) => x.id === variantId);
+      const s = ck ? v?.colorStock?.find((c) => c.key === ck)?.stock : v?.stock;
+      if (s && s.reserved > s.onHand) {
+        throw new StatusError(
+          `Hay ${s.reserved} reservada(s) en pedidos ya listos para despachar: el conteo no puede ser menor. Despacha o cancela esos pedidos primero.`,
+        );
+      }
+    });
+  } catch (e) {
+    if (e instanceof StatusError) return { error: e.message };
+    throw e;
+  } finally {
+    await session.endSession();
+  }
+  return done(describeRebalance(changes));
 }
 
 export async function setLowStock(form: FormData) {
