@@ -52,7 +52,7 @@ function cleanCustomer(c: CheckoutCustomer): CheckoutCustomer {
 }
 
 /** Colores completos y válidos para un modelo. `customized` = alguno difiere del original */
-function checkColors(model: Model3D | undefined, colors: PartColors | undefined, productName: string) {
+export function checkColors(model: Model3D | undefined, colors: PartColors | undefined, productName: string) {
   if (!model) return { colors: undefined, customized: false };
   const result: PartColors = {};
   let customized = false;
@@ -70,7 +70,7 @@ function checkColors(model: Model3D | undefined, colors: PartColors | undefined,
   return { colors: result, customized };
 }
 
-function checkLabel(option: TextLabelOption | undefined, label: LabelValue | undefined, productName: string): LabelValue | undefined {
+export function checkLabel(option: TextLabelOption | undefined, label: LabelValue | undefined, productName: string): LabelValue | undefined {
   const isName = option?.kind === "name";
   if (!label) {
     if (isName) throw new OrderError(`Falta el nombre de "${productName}"`);
@@ -88,7 +88,7 @@ function checkLabel(option: TextLabelOption | undefined, label: LabelValue | und
   return { text, plateColor: label.plateColor, textColor: label.textColor };
 }
 
-const describeLabel = (l: LabelValue) =>
+export const describeLabel = (l: LabelValue) =>
   l.kind === "name"
     ? [{ label: "Nombre", value: `“${l.text}”` }]
     : [
@@ -430,7 +430,7 @@ function docImage(product: Product) {
 }
 
 /** Quita claves undefined */
-function clean<T extends object>(obj: T): T {
+export function clean<T extends object>(obj: T): T {
   return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined)) as T;
 }
 

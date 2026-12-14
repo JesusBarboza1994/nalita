@@ -11,11 +11,14 @@ import { QuickStatus } from "../../quick-status";
 import { ItemPrice } from "./item-price";
 import { PaymentForm } from "./payment-form";
 import { ForceStock, OrderDate } from "./line-controls";
+import { OrderItemsEditor, type EditorLine } from "./order-editor";
+import { CustomerCard } from "./customer-form";
+import { EDITABLE_STATUSES, getEditCatalog } from "@/lib/orders/edit-order";
 
 export default async function OrderPage({ params }: PageProps<"/admin/pedidos/[code]">) {
   await requireAdmin();
   const { code } = await params;
-  const [order, filamentDocs, partLabels] = await Promise.all([getOrder(code), getFilamentDocs(), getPartLabels()]);
+  const [order, filamentDocs, partLabels, catalog] = await Promise.all([getOrder(code), getFilamentDocs(), getPartLabels(), getEditCatalog()]);
   if (!order) notFound();
   const filaments: FilamentLookup = Object.fromEntries(filamentDocs.map((f) => [f._id, { name: f.name, hex: f.hex }]));
   const due = relativeDay(order.dispatchBy);
@@ -25,6 +28,23 @@ export default async function OrderPage({ params }: PageProps<"/admin/pedidos/[c
   const next = NEXT_STATUSES[order.status];
   const phone = order.customer.phone.replace(/\D/g, "");
   const pay = paymentInfo(order);
+  const editorLines: EditorLine[] = order.items.map((l) => ({
+    productSlug: l.productSlug,
+    variantId: l.variantId,
+    name: l.name,
+    variantName: l.variantName,
+    quantity: l.quantity,
+    unitPrice: l.unitPrice,
+    colors: l.colors,
+    label: l.label,
+    bundle: l.bundleItems?.map((b) => ({
+      productSlug: b.productSlug,
+      variantId: b.variantId,
+      name: b.name,
+      perUnit: Math.round(b.quantity / l.quantity),
+      colors: b.colors,
+    })),
+  }));
 
   return (
     <>
@@ -39,72 +59,80 @@ export default async function OrderPage({ params }: PageProps<"/admin/pedidos/[c
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="flex flex-col gap-4 lg:col-span-2">
           <Card className="p-4">
-            <h2 className="font-bold">Productos</h2>
-            <ul className="mt-3 divide-y divide-border">
-              {order.items.map((l, i) => (
-                <li key={i} className="py-3 text-sm">
-                  <div className="flex justify-between gap-3">
-                    <p>
-                      <b>{l.quantity}×</b> {l.name}
-                      {l.variantName && <span className="text-muted-foreground"> · {l.variantName}</span>}
-                      <span className="ml-2 font-mono text-xs text-muted-foreground">{l.sku}</span>
-                    </p>
-                    <ItemPrice
-                      code={order.code}
-                      index={i}
-                      unitPrice={l.unitPrice}
-                      listPrice={l.listPrice}
-                      quantity={l.quantity}
-                      editable={order.status !== "cancelado"}
-                    />
-                  </div>
-                  <ColorList colors={l.colors} filaments={filaments} parts={partLabels[`${l.productSlug}|${l.variantId}`]} />
-                  {l.label?.kind === "name" && (
-                    <p className="mt-1 text-xs">
-                      ✏️ Nombre “<b>{l.label.text}</b>”
-                    </p>
-                  )}
-                  {l.label && l.label.kind !== "name" && (
-                    <p className="mt-1 text-xs">
-                      🏷️ Etiqueta “<b>{l.label.text}</b>” · {filaments[l.label.plateColor]?.name ?? l.label.plateColor} con texto{" "}
-                      {filaments[l.label.textColor]?.name ?? l.label.textColor}
-                    </p>
-                  )}
-                  {!l.bundleItems && <Split fromStock={l.fromStock} toProduce={l.toProduce} />}
-                  {waiting && !(l.label && !l.bundleItems) && <ForceStock code={order.code} index={i} forced={!!l.forceStock} />}
-                  {l.bundleItems && (
-                    <ul className="mt-2 flex flex-col gap-1.5 rounded-lg bg-muted p-2.5">
-                      {l.bundleItems.map((b, j) => (
-                        <li key={j} className="text-xs">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span>
-                              <b>{b.quantity}×</b> {b.name} <span className="font-mono text-muted-foreground">{b.sku}</span>
-                            </span>
-                            <Split fromStock={b.fromStock} toProduce={b.toProduce} inline />
-                          </div>
-                          <ColorList colors={b.colors} filaments={filaments} parts={partLabels[`${b.productSlug}|${b.variantId}`]} />
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
-            </ul>
-            {(() => {
-              const list = order.items.reduce((s, l) => s + (l.listPrice ?? l.unitPrice) * l.quantity, 0);
-              return (
-                list > order.total && (
-                  <div className="flex justify-between border-t border-border pt-3 text-sm text-muted-foreground">
-                    <span>Descuento</span>
-                    <span>−{formatPrice(list - order.total)}</span>
-                  </div>
-                )
-              );
-            })()}
-            <div className="flex justify-between border-t border-border pt-3 font-bold">
-              <span>Total</span>
-              <span>{formatPrice(order.total)}</span>
-            </div>
+            <OrderItemsEditor
+              code={order.code}
+              version={order.updatedAt.toISOString()}
+              editable={EDITABLE_STATUSES.includes(order.status)}
+              lines={editorLines}
+              catalog={catalog}
+              filaments={filaments}
+            >
+              <ul className="mt-3 divide-y divide-border">
+                {order.items.map((l, i) => (
+                  <li key={i} className="py-3 text-sm">
+                    <div className="flex justify-between gap-3">
+                      <p>
+                        <b>{l.quantity}×</b> {l.name}
+                        {l.variantName && <span className="text-muted-foreground"> · {l.variantName}</span>}
+                        <span className="ml-2 font-mono text-xs text-muted-foreground">{l.sku}</span>
+                      </p>
+                      <ItemPrice
+                        code={order.code}
+                        index={i}
+                        unitPrice={l.unitPrice}
+                        listPrice={l.listPrice}
+                        quantity={l.quantity}
+                        editable={order.status !== "cancelado"}
+                      />
+                    </div>
+                    <ColorList colors={l.colors} filaments={filaments} parts={partLabels[`${l.productSlug}|${l.variantId}`]} />
+                    {l.label?.kind === "name" && (
+                      <p className="mt-1 text-xs">
+                        ✏️ Nombre “<b>{l.label.text}</b>”
+                      </p>
+                    )}
+                    {l.label && l.label.kind !== "name" && (
+                      <p className="mt-1 text-xs">
+                        🏷️ Etiqueta “<b>{l.label.text}</b>” · {filaments[l.label.plateColor]?.name ?? l.label.plateColor} con texto{" "}
+                        {filaments[l.label.textColor]?.name ?? l.label.textColor}
+                      </p>
+                    )}
+                    {!l.bundleItems && <Split fromStock={l.fromStock} toProduce={l.toProduce} />}
+                    {waiting && !(l.label && !l.bundleItems) && <ForceStock code={order.code} index={i} forced={!!l.forceStock} />}
+                    {l.bundleItems && (
+                      <ul className="mt-2 flex flex-col gap-1.5 rounded-lg bg-muted p-2.5">
+                        {l.bundleItems.map((b, j) => (
+                          <li key={j} className="text-xs">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span>
+                                <b>{b.quantity}×</b> {b.name} <span className="font-mono text-muted-foreground">{b.sku}</span>
+                              </span>
+                              <Split fromStock={b.fromStock} toProduce={b.toProduce} inline />
+                            </div>
+                            <ColorList colors={b.colors} filaments={filaments} parts={partLabels[`${b.productSlug}|${b.variantId}`]} />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              {(() => {
+                const list = order.items.reduce((s, l) => s + (l.listPrice ?? l.unitPrice) * l.quantity, 0);
+                return (
+                  list > order.total && (
+                    <div className="flex justify-between border-t border-border pt-3 text-sm text-muted-foreground">
+                      <span>Descuento</span>
+                      <span>−{formatPrice(list - order.total)}</span>
+                    </div>
+                  )
+                );
+              })()}
+              <div className="flex justify-between border-t border-border pt-3 font-bold">
+                <span>Total</span>
+                <span>{formatPrice(order.total)}</span>
+              </div>
+            </OrderItemsEditor>
           </Card>
 
           <Card className="p-4">
@@ -161,17 +189,18 @@ export default async function OrderPage({ params }: PageProps<"/admin/pedidos/[c
           </Card>
 
           <Card className="p-4 text-sm">
-            <h2 className="font-bold">Cliente</h2>
-            <p className="mt-2 font-semibold">{order.customer.name}</p>
-            <p>
-              <a href={whatsappLink(`Hola ${order.customer.name}, te escribimos de nalita3d por tu pedido ${order.code}.`, phone)} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                {order.customer.phone}
-              </a>
-            </p>
-            <p className="mt-2">{order.customer.address}</p>
-            <p>{order.customer.city}</p>
-            {order.customer.reference && <p className="text-muted-foreground">Ref: {order.customer.reference}</p>}
-            {order.customer.notes && <p className="mt-2 rounded-lg bg-accent/20 p-2">📝 {order.customer.notes}</p>}
+            <CustomerCard code={order.code} customer={order.customer}>
+              <p className="mt-2 font-semibold">{order.customer.name}</p>
+              <p>
+                <a href={whatsappLink(`Hola ${order.customer.name}, te escribimos de nalita3d por tu pedido ${order.code}.`, phone)} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                  {order.customer.phone}
+                </a>
+              </p>
+              <p className="mt-2">{order.customer.address}</p>
+              <p>{order.customer.city}</p>
+              {order.customer.reference && <p className="text-muted-foreground">Ref: {order.customer.reference}</p>}
+              {order.customer.notes && <p className="mt-2 rounded-lg bg-accent/20 p-2">📝 {order.customer.notes}</p>}
+            </CustomerCard>
           </Card>
 
           <Card className="p-4 text-sm">

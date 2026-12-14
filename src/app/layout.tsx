@@ -30,7 +30,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       lang="es"
       className={`${figtree.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col font-sans">
+      {/* Extensiones del navegador (ej. ColorZilla: cz-shortcut-listen) agregan atributos al body antes de hidratar */}
+      <body className="flex min-h-full flex-col font-sans" suppressHydrationWarning>
         <FilamentsSync filaments={await getFilaments()} />
         {children}
       </body>
