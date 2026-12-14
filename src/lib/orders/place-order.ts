@@ -264,7 +264,7 @@ async function createOrder(
     customer,
     items: orderLines,
     total,
-    payment: { method: "contra_entrega", paid: false },
+    payment: { method: "contra_entrega", paid: false, status: "pendiente", amountPaid: 0 },
     dispatchBy: addWorkDays(now, days),
     statusHistory: [{ status: "pendiente", at: now }],
     createdAt: now,

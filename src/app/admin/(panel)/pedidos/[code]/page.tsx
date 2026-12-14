@@ -5,10 +5,11 @@ import { getFilamentDocs, getOrder, getPartLabels } from "@/lib/admin/queries";
 import { requireAdmin } from "@/lib/auth/session";
 import { NEXT_STATUSES, STATUS_LABEL } from "@/lib/orders/status";
 import { whatsappLink } from "@/lib/whatsapp";
-import { setOrderPaid } from "../../../actions";
-import { Card, ColorList, fmtDate, fmtDateTime, PageTitle, relativeDay, StatusBadge, type FilamentLookup } from "../../../_components/ui";
+import { PAYMENT_LABEL, paymentInfo } from "@/lib/orders/payment";
+import { Card, ColorList, PaymentBadge, fmtDate, fmtDateTime, PageTitle, relativeDay, StatusBadge, type FilamentLookup } from "../../../_components/ui";
 import { QuickStatus } from "../../quick-status";
 import { ItemPrice } from "./item-price";
+import { PaymentForm } from "./payment-form";
 import { ForceStock, OrderDate } from "./line-controls";
 
 export default async function OrderPage({ params }: PageProps<"/admin/pedidos/[code]">) {
@@ -23,12 +24,16 @@ export default async function OrderPage({ params }: PageProps<"/admin/pedidos/[c
   const toDay = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(d);
   const next = NEXT_STATUSES[order.status];
   const phone = order.customer.phone.replace(/\D/g, "");
+  const pay = paymentInfo(order);
 
   return (
     <>
       <Link href="/admin" className="text-sm text-muted-foreground hover:text-foreground">← Pedidos</Link>
       <PageTitle title={`Pedido ${order.code}`} subtitle={`Creado ${fmtDateTime(order.createdAt)}`}>
-        <StatusBadge status={order.status} label={STATUS_LABEL[order.status]} />
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusBadge status={order.status} label={STATUS_LABEL[order.status]} />
+          <PaymentBadge status={pay.status} label={PAYMENT_LABEL[pay.status]} />
+        </div>
       </PageTitle>
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -171,12 +176,14 @@ export default async function OrderPage({ params }: PageProps<"/admin/pedidos/[c
 
           <Card className="p-4 text-sm">
             <h2 className="font-bold">Pago</h2>
-            <p className="mt-2">Contra entrega · {order.payment.paid ? <b className="text-success">Pagado</b> : <b>Pendiente</b>}</p>
-            <form action={setOrderPaid} className="mt-3">
-              <input type="hidden" name="code" value={order.code} />
-              <input type="hidden" name="paid" value={order.payment.paid ? "0" : "1"} />
-              <button className="btn-outline px-3 py-1.5 text-xs">{order.payment.paid ? "Marcar como no pagado" : "Marcar como pagado"}</button>
-            </form>
+            <div className="mt-2 flex flex-col gap-1">
+              <div><PaymentBadge status={pay.status} label={PAYMENT_LABEL[pay.status]} /></div>
+              <p className="flex justify-between"><span className="text-muted-foreground">Total</span> <b>{formatPrice(order.total)}</b></p>
+              <p className="flex justify-between"><span className="text-muted-foreground">Cobrado</span> <span className="text-success">{formatPrice(pay.paid)}</span></p>
+              <p className="flex justify-between"><span className="text-muted-foreground">Por cobrar</span> <b className={pay.due > 0 ? "text-danger" : ""}>{formatPrice(pay.due)}</b></p>
+            </div>
+            <PaymentForm code={order.code} status={pay.status} amountPaid={pay.paid} />
+            <p className="mt-2 text-xs text-muted-foreground">El pago es independiente del estado del pedido: entregar no lo marca como pagado.</p>
           </Card>
         </div>
       </div>
