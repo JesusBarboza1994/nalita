@@ -9,7 +9,8 @@ import { TRANSLUCENT_OPACITY } from "@/config/filaments";
 import { allowedFilaments, toModel } from "@/lib/db/catalog-map";
 import { clientPromise, collections } from "@/lib/db/mongo";
 import { orderSlugs, rebalanceStock, type Rebalanced } from "@/lib/orders/allocate";
-import { ORDER_STATUSES, type OrderStatus } from "@/lib/db/schema";
+import { ORDER_STATUSES, PAYMENT_STATUSES, type OrderStatus, type PaymentStatus } from "@/lib/db/schema";
+import { PAYMENT_LABEL, paymentInfo } from "@/lib/orders/payment";
 import { changeOrderStatus, StatusError } from "@/lib/orders/status";
 import { colorKey, stockTarget } from "@/lib/stock-colors";
 import { destroyImage, isOwnImageUrl, ROOT_FOLDER, signUpload } from "@/lib/admin/cloudinary";
@@ -79,14 +80,52 @@ export async function setOrderStatus(_: ActionState, form: FormData): Promise<Ac
   return { ok: `Estado actualizado${note}` };
 }
 
-export async function setOrderPaid(form: FormData) {
-  await requireAdmin();
+/** Estado de pago del pedido (independiente del estado de envío) */
+export async function setOrderPayment(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  const code = str(form, "code");
+  const status = str(form, "payment") as PaymentStatus;
+  if (!PAYMENT_STATUSES.includes(status)) return { error: "Estado de pago inválido" };
+
   const { orders } = await collections();
+  const order = await orders.findOne({ code });
+  if (!order) return { error: "Pedido no encontrado" };
+
+  let amountPaid = 0;
+  if (status === "pagado") amountPaid = order.total;
+  if (status === "parcial") {
+    const raw = str(form, "amount").replace(",", ".");
+    amountPaid = Math.round(Number(raw) * 100) / 100;
+    if (raw === "" || !Number.isFinite(amountPaid) || amountPaid <= 0) return { error: "Ingresa el monto recibido" };
+    if (amountPaid >= order.total) return { error: "Si cubre el total, márcalo como pagado" };
+  }
+
+  const before = paymentInfo(order);
+  if (before.status === status && before.paid === amountPaid) return { ok: "Sin cambios" };
+
+  const now = new Date();
+  const detail = status === "parcial" ? ` (${formatPrice(amountPaid)} de ${formatPrice(order.total)})` : "";
   await orders.updateOne(
-    { code: str(form, "code") },
-    { $set: { "payment.paid": form.get("paid") === "1", updatedAt: new Date() } },
+    { _id: order._id },
+    {
+      $set: {
+        "payment.status": status,
+        "payment.amountPaid": amountPaid,
+        "payment.paid": status === "pagado",
+        updatedAt: now,
+      },
+      $push: {
+        statusHistory: {
+          status: order.status,
+          at: now,
+          by: admin.email,
+          note: `💰 ${PAYMENT_LABEL[before.status]} → ${PAYMENT_LABEL[status]}${detail}`,
+        },
+      },
+    },
   );
   changed(false);
+  return { ok: "Pago actualizado" };
 }
 
 /** Cambia el precio por unidad de un ítem (descuentos) y recalcula el total */

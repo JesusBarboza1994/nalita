@@ -200,6 +200,9 @@ export type OrderStatus = (typeof ORDER_STATUSES)[number];
 /** Estados en los que el pedido todavía ocupa stock / producción */
 export const ACTIVE_ORDER_STATUSES: OrderStatus[] = ["pendiente", "confirmado", "en_produccion", "listo"];
 
+export const PAYMENT_STATUSES = ["pendiente", "parcial", "pagado"] as const;
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+
 export interface OrderLineDoc {
   productSlug: string;
   variantId: string;
@@ -262,7 +265,16 @@ export interface OrderDoc {
   };
   items: OrderLineDoc[];
   total: number;
-  payment: { method: "contra_entrega"; paid: boolean };
+  /** Pago: va por separado del estado del pedido (envío / fase) */
+  payment: {
+    method: "contra_entrega";
+    /** true = pagado completo (se mantiene en sincronía con `status`) */
+    paid: boolean;
+    /** Sin valor en pedidos antiguos: se deduce de `paid` (ver paymentInfo) */
+    status?: PaymentStatus;
+    /** Monto recibido hasta ahora (adelantos) */
+    amountPaid?: number;
+  };
   /** Fecha de entrega (createdAt + leadTimeDays hábiles del ítem más lento); editable en el admin */
   dispatchBy: Date;
   statusHistory: { status: OrderStatus; at: Date; by?: string; note?: string }[];

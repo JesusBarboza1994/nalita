@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { OrderStatus } from "@/lib/db/schema";
+import type { OrderStatus, PaymentStatus } from "@/lib/db/schema";
 
 const TZ = "America/Lima";
 
@@ -30,6 +30,17 @@ const STATUS_STYLE: Record<OrderStatus, string> = {
 
 export function StatusBadge({ status, label }: { status: OrderStatus; label: string }) {
   return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLE[status]}`}>{label}</span>;
+}
+
+const PAYMENT_STYLE: Record<PaymentStatus, string> = {
+  pendiente: "border border-danger/30 text-danger",
+  parcial: "border border-primary/40 text-primary",
+  pagado: "border border-success/40 bg-success/10 text-success",
+};
+
+/** Estado de pago: con borde, para no confundirlo con el estado del pedido */
+export function PaymentBadge({ status, label }: { status: PaymentStatus; label: string }) {
+  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${PAYMENT_STYLE[status]}`}>💰 {label}</span>;
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {

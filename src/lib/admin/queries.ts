@@ -1,20 +1,63 @@
 import "server-only";
 import { allowedFilaments, availableStock, toModel } from "@/lib/db/catalog-map";
 import { collections } from "@/lib/db/mongo";
-import { ACTIVE_ORDER_STATUSES, type OrderDoc, type OrderStatus } from "@/lib/db/schema";
+import type { Filter } from "mongodb";
+import { ACTIVE_ORDER_STATUSES, type OrderDoc, type OrderStatus, type PaymentStatus } from "@/lib/db/schema";
+import { paymentInfo, paymentQuery } from "@/lib/orders/payment";
 
 /** Estados en los que lo "a producir" todavía no se imprimió */
 const PRODUCING_STATUSES: OrderStatus[] = ["pendiente", "confirmado", "en_produccion"];
 
-export async function getOrders(filter: "activos" | "despachados" | "historial") {
+/**
+ * Pedidos filtrados por estado (envío / fase) y estado de pago. Listas vacías = sin filtro.
+ * Si sólo se ven pedidos activos se ordenan por fecha de despacho (el primero es el que toca);
+ * si no, del más reciente al más antiguo.
+ */
+export async function getOrders(statuses: OrderStatus[], payments: PaymentStatus[] = []) {
   const { orders } = await collections();
-  if (filter === "activos") {
-    return orders.find({ status: { $in: ACTIVE_ORDER_STATUSES } }).sort({ dispatchBy: 1, createdAt: 1 }).toArray();
-  }
-  if (filter === "despachados") {
-    return orders.find({ status: "despachado" }).sort({ updatedAt: -1 }).limit(100).toArray();
-  }
-  return orders.find({ status: { $in: ["entregado", "cancelado"] } }).sort({ updatedAt: -1 }).limit(100).toArray();
+  const query: Filter<OrderDoc> = {};
+  if (statuses.length) query.status = { $in: statuses };
+  if (payments.length) Object.assign(query, paymentQuery(payments));
+  const byDispatch = statuses.length > 0 && statuses.every((s) => ACTIVE_ORDER_STATUSES.includes(s));
+  const cursor = orders.find(query);
+  return byDispatch
+    ? cursor.sort({ dispatchBy: 1, createdAt: 1 }).toArray()
+    : cursor.sort({ createdAt: -1 }).limit(300).toArray();
+}
+
+export interface MoneySummary {
+  orders: number;
+  total: number;
+  paid: number;
+  due: number;
+}
+
+const emptySummary = (): MoneySummary => ({ orders: 0, total: 0, paid: 0, due: 0 });
+
+/** Suma total, cobrado y por cobrar de una lista de pedidos */
+export function summarize(list: Pick<OrderDoc, "payment" | "total">[]): MoneySummary {
+  return list.reduce((acc, o) => {
+    const p = paymentInfo(o);
+    acc.orders += 1;
+    acc.total += o.total;
+    acc.paid += p.paid;
+    acc.due += p.due;
+    return acc;
+  }, emptySummary());
+}
+
+/** Montos a la fecha (sin cancelados): todo el histórico y el mes en curso (hora de Lima) */
+export async function getMoneyTotals() {
+  const { orders } = await collections();
+  const docs = await orders
+    .find({ status: { $ne: "cancelado" } }, { projection: { total: 1, payment: 1, createdAt: 1 } })
+    .toArray();
+  const month = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima", year: "numeric", month: "2-digit" }).format(d);
+  const thisMonth = month(new Date());
+  return {
+    all: summarize(docs),
+    month: summarize(docs.filter((o) => month(o.createdAt) === thisMonth)),
+  };
 }
 
 export async function getOrder(code: string) {

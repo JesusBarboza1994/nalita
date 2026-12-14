@@ -47,7 +47,7 @@ export class StatusError extends Error {}
  * Cambia el estado de un pedido y aplica el efecto en el stock:
  *  - despachado: lo reservado sale del almacén (onHand y reserved bajan)
  *  - cancelado:  se libera la reserva (reserved baja)
- *  - entregado:  se marca como pagado (contra entrega)
+ *  El pago va aparte (setOrderPayment): entregar no lo marca como pagado.
  */
 export async function changeOrderStatus(code: string, to: OrderStatus, by: string, note?: string) {
   const client = await clientPromise;
@@ -90,7 +90,7 @@ export async function changeOrderStatus(code: string, to: OrderStatus, by: strin
       await db.orders.updateOne(
         { _id: order._id },
         {
-          $set: { status: to, updatedAt: now, ...(to === "entregado" ? { "payment.paid": true } : {}) },
+          $set: { status: to, updatedAt: now },
           $push: { statusHistory: { status: to, at: now, by, ...(note ? { note } : {}) } },
         },
         { session },
