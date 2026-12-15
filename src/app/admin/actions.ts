@@ -12,6 +12,8 @@ import { orderSlugs, rebalanceStock, type Rebalanced } from "@/lib/orders/alloca
 import { ORDER_STATUSES, PAYMENT_STATUSES, type OrderStatus, type PaymentStatus } from "@/lib/db/schema";
 import { PAYMENT_LABEL, paymentInfo } from "@/lib/orders/payment";
 import { changeOrderStatus, StatusError } from "@/lib/orders/status";
+import { editOrder, type EditOrderInput } from "@/lib/orders/edit-order";
+import { OrderError } from "@/lib/orders/place-order";
 import { colorKey, stockTarget } from "@/lib/stock-colors";
 import { destroyImage, isOwnImageUrl, ROOT_FOLDER, signUpload } from "@/lib/admin/cloudinary";
 import type { ImageDoc, ProductDoc } from "@/lib/db/schema";
@@ -256,6 +258,59 @@ export async function setLineForce(_: ActionState, form: FormData): Promise<Acti
   changed();
   if (force && missing > 0) return { ok: `Forzado${note}. Ojo: no hay stock suficiente, quedan ${missing} por producir` };
   return { ok: (force ? "Forzado" : "Sin forzar") + note };
+}
+
+/** Edita los productos del pedido (quitar, cambiar, colores, etiqueta, precio) y reparte el stock */
+export async function saveOrderEdit(code: string, input: EditOrderInput): Promise<ActionState> {
+  const admin = await requireAdmin();
+  try {
+    const { changes } = await editOrder(String(code), input, admin.email);
+    changed();
+    return { ok: `Pedido actualizado${describeRebalance(changes)}` };
+  } catch (err) {
+    if (err instanceof OrderError) return { error: err.message };
+    throw err;
+  }
+}
+
+const CUSTOMER_FIELDS = [
+  { key: "name", label: "nombre", max: 120, required: true },
+  { key: "phone", label: "teléfono", max: 30, required: true },
+  { key: "address", label: "dirección", max: 250, required: true },
+  { key: "city", label: "ciudad", max: 120, required: true },
+  { key: "reference", label: "referencia", max: 250, required: false },
+  { key: "notes", label: "notas", max: 1000, required: false },
+] as const;
+
+/** Datos de contacto y entrega del cliente */
+export async function setOrderCustomer(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  const code = str(form, "code");
+  const { orders } = await collections();
+  const order = await orders.findOne({ code });
+  if (!order) return { error: "Pedido no encontrado" };
+
+  const customer: Record<string, string> = {};
+  const diff: string[] = [];
+  for (const f of CUSTOMER_FIELDS) {
+    const value = str(form, f.key).slice(0, f.max);
+    if (f.required && !value) return { error: `Falta completar: ${f.label}` };
+    if (value) customer[f.key] = value;
+    if ((order.customer[f.key] ?? "") !== value) diff.push(f.label);
+  }
+  if (!diff.length) return { ok: "Sin cambios" };
+
+  const now = new Date();
+  const r = await orders.updateOne(
+    { _id: order._id, updatedAt: order.updatedAt },
+    {
+      $set: { customer: customer as typeof order.customer, updatedAt: now },
+      $push: { statusHistory: { status: order.status, at: now, by: admin.email, note: `👤 Datos del cliente: ${diff.join(", ")}` } },
+    },
+  );
+  if (!r.modifiedCount) return { error: "El pedido cambió mientras tanto. Recarga e intenta de nuevo." };
+  changed(false);
+  return { ok: "Datos guardados" };
 }
 
 const fmtDay = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(d);
