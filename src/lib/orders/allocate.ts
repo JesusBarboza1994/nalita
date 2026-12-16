@@ -8,7 +8,7 @@ import { colorKey, stockTarget } from "@/lib/stock-colors";
 const WAITING: OrderStatus[] = ["pendiente", "confirmado", "en_produccion"];
 
 /** Stock (colorKey o "" para los originales) que corresponde a unos colores de pedido */
-function stockKeyFor(product: ProductDoc, variantId: string, colors: Record<string, string> | undefined) {
+export function stockKeyFor(product: Pick<ProductDoc, "variants" | "model3d">, variantId: string, colors: Record<string, string> | undefined) {
   if (!colors) return "";
   const variant = product.variants.find((v) => v.id === variantId);
   const model = variant?.model3d ?? product.model3d;

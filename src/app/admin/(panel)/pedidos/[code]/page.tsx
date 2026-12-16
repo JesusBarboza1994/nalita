@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 import { formatPrice } from "@/lib/format";
 import { getFilamentDocs, getOrder, getPartLabels } from "@/lib/admin/queries";
 import { requireAdmin } from "@/lib/auth/session";
-import { NEXT_STATUSES, STATUS_LABEL } from "@/lib/orders/status";
+import { NEXT_STATUSES, producedPieces, STATUS_LABEL } from "@/lib/orders/status";
 import { whatsappLink } from "@/lib/whatsapp";
 import { PAYMENT_LABEL, paymentInfo } from "@/lib/orders/payment";
 import { Card, ColorList, PaymentBadge, fmtDate, fmtDateTime, PageTitle, relativeDay, StatusBadge, type FilamentLookup } from "../../../_components/ui";
-import { QuickStatus } from "../../quick-status";
+import { CancelOrder, QuickStatus } from "../../quick-status";
 import { ItemPrice } from "./item-price";
 import { PaymentForm } from "./payment-form";
 import { ForceStock, OrderDate } from "./line-controls";
@@ -168,19 +168,17 @@ export default async function OrderPage({ params }: PageProps<"/admin/pedidos/[c
                     <QuickStatus key={s} code={order.code} to={s} label={STATUS_LABEL[s]} variant={i === 0 ? "primary" : "outline"} />
                   ))}
                 {next.includes("cancelado") && (
-                  <QuickStatus
+                  <CancelOrder
                     code={order.code}
-                    to="cancelado"
-                    label="Cancelar pedido"
-                    variant="danger"
-                    confirm={`¿Cancelar el pedido ${order.code}? Se libera el stock reservado.`}
+                    toProduce={producedPieces(order).reduce((n, p) => n + p.qty, 0)}
+                    printedByDefault={order.status === "listo"}
                   />
                 )}
               </div>
             )}
             <p className="mt-3 text-xs text-muted-foreground">
               Al marcar <b>despachado</b>, las piezas reservadas salen del almacén. Al cancelar, la reserva se libera y pasa a
-              otros pedidos.
+              otros pedidos; si ya imprimiste las piezas por producir, puedes pasarlas al almacén.
             </p>
             <p className="mt-2 text-xs text-muted-foreground">
               El stock del almacén se reparte entre pedidos por <b>fecha de entrega</b> (la más próxima primero). Con{" "}

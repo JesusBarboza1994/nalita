@@ -67,12 +67,14 @@ export async function setOrderStatus(_: ActionState, form: FormData): Promise<Ac
   const to = str(form, "status") as OrderStatus;
   if (!ORDER_STATUSES.includes(to)) return { error: "Estado inválido" };
   try {
-    await changeOrderStatus(code, to, admin.email, str(form, "note") || undefined);
+    await changeOrderStatus(code, to, admin.email, str(form, "note") || undefined, {
+      producedToStock: to === "cancelado" && form.get("producedToStock") === "on",
+    });
   } catch (err) {
     if (err instanceof StatusError) return { error: err.message };
     throw err;
   }
-  // Al cancelar se libera su reserva: pasa a los pedidos que esperan esas piezas
+  // Al cancelar se libera su reserva (y entran las piezas ya impresas): pasa a los pedidos que esperan esas piezas
   let note = "";
   if (to === "cancelado") {
     const order = await (await collections()).orders.findOne({ code });
